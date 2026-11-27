@@ -1,0 +1,218 @@
+{
+  "code": "BENG 427",
+  "slug": "beng-427",
+  "title": "Tissue Biomaterial Interaction",
+  "departmentId": "bioengineering",
+  "instructor": "Mesude Biçer Çalışkan",
+  "description": "",
+  "sharingMode": "syllabus-only",
+  "hasLab": false,
+  "weeks": [
+    {
+      "number": 1,
+      "topic": "Introduction",
+      "subtopics": [
+        "Biomaterial types and applications",
+        "tissue responses",
+        "tissue regeneration"
+      ],
+      "objectives": [
+        "LO1"
+      ],
+      "materials": []
+    },
+    {
+      "number": 2,
+      "topic": "Biomaterials and Proteins",
+      "subtopics": [
+        "Biomaterial properties",
+        "protein structure and function",
+        "biomaterial–protein interactions"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 3,
+      "topic": "Protein-Surface Interactions",
+      "subtopics": [
+        "Protein adsorption",
+        "surface properties",
+        "protein conformational changes"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 4,
+      "topic": "Blood-Biomaterial Interactions and Coagulation",
+      "subtopics": [
+        "Blood compatibility",
+        "platelet activation",
+        "coagulation pathways"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 5,
+      "topic": "Inflammation and Infection",
+      "subtopics": [
+        "Acute and chronic inflammation",
+        "inflammatory cells",
+        "implant-associated infection"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 6,
+      "topic": "The Immune System and Inflammation",
+      "subtopics": [
+        "Innate and adaptive immunity",
+        "immune responses to biomaterials"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 7,
+      "topic": "Wound Healing",
+      "subtopics": [
+        "Wound healing phases",
+        "tissue repair",
+        "angiogenesis",
+        "remodeling"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": []
+    },
+    {
+      "number": 8,
+      "topic": "Fall Break",
+      "subtopics": [
+        "No lecture"
+      ],
+      "objectives": [],
+      "materials": []
+    },
+    {
+      "number": 9,
+      "topic": "Active Learning Week",
+      "subtopics": [
+        "Group work",
+        "group discussion"
+      ],
+      "objectives": [],
+      "materials": []
+    },
+    {
+      "number": 10,
+      "topic": "Biomaterial Responses to Implantation",
+      "subtopics": [
+        "Host response",
+        "foreign body reaction",
+        "fibrous encapsulation",
+        "implant degradation"
+      ],
+      "objectives": [
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    },
+    {
+      "number": 11,
+      "topic": "Biomaterial Surface Engineering and the Physiological Environment",
+      "subtopics": [
+        "Surface chemistry",
+        "roughness",
+        "wettability",
+        "surface modification",
+        "cell adhesion"
+      ],
+      "objectives": [
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    },
+    {
+      "number": 12,
+      "topic": "Biocompatibility",
+      "subtopics": [
+        "Cytotoxicity",
+        "biological safety",
+        "host response",
+        "biocompatibility testing"
+      ],
+      "objectives": [
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    },
+    {
+      "number": 13,
+      "topic": "Example of tissue-biomaterial interactions: Opening Occluded Vessels: Vascular Grafts, Intimal Hyperplasia",
+      "subtopics": [
+        "Vascular graft materials",
+        "thrombogenicity",
+        "endothelialization",
+        "intimal hyperplasia"
+      ],
+      "objectives": [
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    },
+    {
+      "number": 14,
+      "topic": "Example of tissue-biomaterial interactions: Replacing Joints and Teeth",
+      "subtopics": [
+        "Orthopedic implants",
+        "dental implants",
+        "osseointegration",
+        "wear and implant failure"
+      ],
+      "objectives": [
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    },
+    {
+      "number": 15,
+      "topic": "Student presentations",
+      "subtopics": [
+        "Presentation of tissue-biomaterial interaction case studies"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2",
+        "LO3",
+        "LO4"
+      ],
+      "materials": []
+    }
+  ]
+}

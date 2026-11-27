@@ -1,0 +1,421 @@
+{
+  "code": "MBG 206",
+  "slug": "mbg-206",
+  "title": "Microbiology",
+  "departmentId": "mbg",
+  "instructor": "Özkan Fidan",
+  "description": "",
+  "sharingMode": "agu-only",
+  "hasLab": false,
+  "weeks": [
+    {
+      "number": 1,
+      "topic": "Introduction and Syllabus Overview; The Microbial World and You",
+      "subtopics": [
+        "Ch. 1",
+        "course introduction"
+      ],
+      "objectives": [],
+      "materials": [
+        {
+          "id": "mbg-206-w1-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=y9XMU7dP9yA&list=PLpZ55Le1AjWhVHpKC78bNrwLq1UcTwYfX&index=16",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w1-lecture-slides-week-1",
+          "title": "Lecture slides: week 1",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Chemical Principles",
+      "subtopics": [
+        "Ch. 2"
+      ],
+      "objectives": [],
+      "materials": [
+        {
+          "id": "mbg-206-w2-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=BqOjfAFzMF4&list=PLpZ55Le1AjWhVHpKC78bNrwLq1UcTwYfX&index=15",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w2-lecture-slides-week-2",
+          "title": "Lecture slides: week 2",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Observing Microorganisms through a Microscope",
+      "subtopics": [
+        "Ch. 3",
+        "microscope types"
+      ],
+      "objectives": [
+        "LO1"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w3-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=GlYvjAz303o&list=PLpZ55Le1AjWhVHpKC78bNrwLq1UcTwYfX&index=19",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w3-lecture-slides-week-3",
+          "title": "Lecture slides: week 3",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Functional Anatomy of Prokaryotic and Eukaryotic Cells",
+      "subtopics": [
+        "Ch. 4",
+        "prokaryotic vs. eukaryotic structures, Gram staining",
+        "project topic due 6 March 2025 by 11:59 pm"
+      ],
+      "objectives": [
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w4-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=Q4_zx5DFYEA&list=PLpZ55Le1AjWhVHpKC78bNrwLq1UcTwYfX&index=17",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w4-lecture-slides-week-4",
+          "title": "Lecture slides: week 4",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Microbial Metabolism",
+      "subtopics": [
+        "Ch. 5",
+        "anabolism, catabolism, energy production"
+      ],
+      "objectives": [
+        "LO3"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w5-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=wH_HrsfDWZw&list=PLpZ55Le1AjWhVHpKC78bNrwLq1UcTwYfX&index=13",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w5-lecture-slides-week-5",
+          "title": "Lecture slides: week 5",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "topic": "Microbial Growth",
+      "subtopics": [
+        "Ch. 6",
+        "growth requirements, media, growth monitoring"
+      ],
+      "objectives": [
+        "LO4",
+        "LO5",
+        "LO6"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w6-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=tAyRGOxBCa4",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w6-lecture-slides-week-6",
+          "title": "Lecture slides: week 6",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "topic": "The Control of Microbial Growth; Midterm",
+      "subtopics": [
+        "Ch. 7",
+        "sterilization, disinfection, growth control",
+        "midterm 27 March 2025"
+      ],
+      "objectives": [
+        "LO7",
+        "LO8"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w7-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=4W2iNU5wJDk",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w7-lecture-slides-week-7",
+          "title": "Lecture slides: week 7",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "topic": "Spring Break",
+      "subtopics": [],
+      "objectives": [],
+      "materials": []
+    },
+    {
+      "number": 9,
+      "topic": "Microbial Genetics",
+      "subtopics": [
+        "Ch. 8",
+        "bacterial genetics and gene expression",
+        "active learning"
+      ],
+      "objectives": [
+        "LO9",
+        "LO10"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w9-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=dp9sCYHs3DY&list=PLJQhglEw0sy2E4AosYBpaLyXE8B8V5iQA&index=10",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w9-lecture-slides-week-9",
+          "title": "Lecture slides: week 9",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "topic": "Microbial Genetics; Biotechnology and DNA Technology",
+      "subtopics": [
+        "Ch. 8–9",
+        "genetic processes and recombination",
+        "project progress meetings"
+      ],
+      "objectives": [
+        "LO9",
+        "LO10"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w10-instructor-recommended-video-1-of-2",
+          "title": "Instructor-recommended video 1 of 2",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=dp9sCYHs3DY&list=PLJQhglEw0sy2E4AosYBpaLyXE8B8V5iQA&index=10",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w10-instructor-recommended-video-2-of-2",
+          "title": "Instructor-recommended video 2 of 2",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=7LbIPFQ6ig4",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w10-lecture-slides-week-10",
+          "title": "Lecture slides: week 10",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "topic": "Classification of Microorganisms",
+      "subtopics": [
+        "Ch. 10"
+      ],
+      "objectives": [],
+      "materials": [
+        {
+          "id": "mbg-206-w11-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=W2nNIRUs6Wo",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w11-lecture-slides-week-11",
+          "title": "Lecture slides: week 11",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "topic": "Viruses, Viroids and Prions",
+      "subtopics": [
+        "Ch. 13"
+      ],
+      "objectives": [],
+      "materials": [
+        {
+          "id": "mbg-206-w12-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=WSbTiWDwjdM",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w12-lecture-slides-week-12",
+          "title": "Lecture slides: week 12",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "topic": "Environmental Microbiology; Applied and Industrial Microbiology",
+      "subtopics": [
+        "Ch. 27–28",
+        "food, industrial products, bioremediation",
+        "report due 8 May 2025 by 11:59 pm"
+      ],
+      "objectives": [
+        "LO11"
+      ],
+      "materials": [
+        {
+          "id": "mbg-206-w13-instructor-recommended-video",
+          "title": "Instructor-recommended video",
+          "type": "video",
+          "section": "instructor",
+          "url": "https://www.youtube.com/watch?v=V0BzQQCCwgo",
+          "source": "YouTube, recommended by Özkan Fidan in the course syllabus",
+          "license": "Publicly available YouTube video, embedded from its original location (not re-hosted)",
+          "visibility": "public"
+        },
+        {
+          "id": "mbg-206-w13-lecture-slides-week-13",
+          "title": "Lecture slides: week 13",
+          "type": "slides",
+          "section": "instructor",
+          "source": "Özkan Fidan",
+          "license": "Shared with the instructor's permission for AGU students only; not publicly available",
+          "visibility": "agu-only"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "topic": "Student Presentations (weeks 14–15)",
+      "subtopics": [
+        "Send slides to instructor before class"
+      ],
+      "objectives": [],
+      "materials": []
+    }
+  ]
+}

@@ -1,0 +1,463 @@
+{
+  "code": "PHYS 101",
+  "slug": "phys-101",
+  "title": "Physics I",
+  "departmentId": "common-core",
+  "instructor": "Turgut Tut",
+  "description": "",
+  "sharingMode": "full",
+  "hasLab": false,
+  "weeks": [
+    {
+      "number": 1,
+      "topic": "Fundamental Units and Measurements",
+      "subtopics": [
+        "Units",
+        "physical quantities",
+        "measurement"
+      ],
+      "objectives": [
+        "LO1"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w1-lecture-video-week-1",
+          "title": "Lecture video: week 1",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Motion in a Straight Line",
+      "subtopics": [
+        "1D Kinematics",
+        "position",
+        "velocity"
+      ],
+      "objectives": [
+        "LO1"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w2-lecture-video-week-2",
+          "title": "Lecture video: week 2",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w2-the-moving-man",
+          "title": "The Moving Man",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/moving-man",
+          "source": "The Moving Man",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Vectors and 2D/3D Motion",
+      "subtopics": [
+        "Vector addition",
+        "components"
+      ],
+      "objectives": [
+        "LO1"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w3-lecture-video-week-3",
+          "title": "Lecture video: week 3",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w3-vector-addition",
+          "title": "Vector Addition",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/vector-addition",
+          "source": "Vector Addition",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Projectile and Circular Motion",
+      "subtopics": [
+        "2D motion",
+        "projectile trajectories"
+      ],
+      "objectives": [
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w4-lecture-video-week-4",
+          "title": "Lecture video: week 4",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w4-projectile-motion",
+          "title": "Projectile Motion",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/projectile-motion",
+          "source": "Projectile Motion",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Force and Motion",
+      "subtopics": [
+        "Newton’s Laws of Motion"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w5-lecture-video-week-5",
+          "title": "Lecture video: week 5",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w5-forces-and-motion-basics",
+          "title": "Forces and Motion: Basics",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics",
+          "source": "Forces and Motion: Basics",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "topic": "Applying Newton’s Laws",
+      "subtopics": [
+        "Friction",
+        "circular dynamics",
+        "applications"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w6-lecture-video-week-6",
+          "title": "Lecture video: week 6",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w6-friction",
+          "title": "Friction",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/friction",
+          "source": "Friction",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "topic": "Work, Energy, and Power",
+      "subtopics": [
+        "Kinetic energy",
+        "work-energy theorem"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w7-lecture-video-week-7",
+          "title": "Lecture video: week 7",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w7-energy-skate-park-basics",
+          "title": "Energy Skate Park: Basics",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/energy-skate-park-basics",
+          "source": "Energy Skate Park: Basics",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "topic": "Fall Break & Midterm",
+      "subtopics": [
+        "Review of previous topics / Midterm Exam"
+      ],
+      "objectives": [],
+      "materials": []
+    },
+    {
+      "number": 9,
+      "topic": "Conservation of Energy",
+      "subtopics": [
+        "Potential energy",
+        "mechanical energy"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2",
+        "ALW"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w9-lecture-video-week-9",
+          "title": "Lecture video: week 9",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w9-energy-skate-park",
+          "title": "Energy Skate Park",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/energy-skate-park",
+          "source": "Energy Skate Park",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "topic": "Gravity",
+      "subtopics": [
+        "Gravitational force",
+        "potential energy",
+        "orbits"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w10-lecture-video-week-10",
+          "title": "Lecture video: week 10",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w10-gravity-and-orbits",
+          "title": "Gravity and Orbits",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/gravity-and-orbits",
+          "source": "Gravity and Orbits",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w10-gravity-force-lab",
+          "title": "Gravity Force Lab",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/gravity-force-lab",
+          "source": "Gravity Force Lab",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "topic": "Systems of Particles",
+      "subtopics": [
+        "Center of mass",
+        "linear momentum"
+      ],
+      "objectives": [
+        "LO1",
+        "LO3"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w11-lecture-video-week-11",
+          "title": "Lecture video: week 11",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w11-collision-lab",
+          "title": "Collision Lab",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/collision-lab",
+          "source": "Collision Lab",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "topic": "Collisions and Impulse",
+      "subtopics": [
+        "Elastic and inelastic collisions",
+        "impulse"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2",
+        "LO3"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w12-lecture-video-week-12",
+          "title": "Lecture video: week 12",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w12-collision-lab",
+          "title": "Collision Lab",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/collision-lab",
+          "source": "Collision Lab",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "topic": "Rotational Motion",
+      "subtopics": [
+        "Torque",
+        "rotational inertia",
+        "rotation kinematics"
+      ],
+      "objectives": [
+        "LO1",
+        "LO2",
+        "LO3"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w13-lecture-video-week-13",
+          "title": "Lecture video: week 13",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w13-balancing-act",
+          "title": "Balancing Act",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/balancing-act",
+          "source": "Balancing Act",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w13-torque",
+          "title": "Torque",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/torque",
+          "source": "Torque",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "topic": "Angular Momentum",
+      "subtopics": [
+        "Rotational vectors",
+        "conservation of angular momentum"
+      ],
+      "objectives": [
+        "LO2",
+        "LO3"
+      ],
+      "materials": [
+        {
+          "id": "phys-101-w14-lecture-video-week-14",
+          "title": "Lecture video: week 14",
+          "type": "video",
+          "section": "instructor",
+          "source": "Turgut Tut",
+          "license": "Shared with the instructor's permission (Course Overview: lecture videos approved)",
+          "visibility": "public"
+        },
+        {
+          "id": "phys-101-w14-torque",
+          "title": "Torque",
+          "type": "simulation",
+          "section": "oer",
+          "url": "https://phet.colorado.edu/en/simulations/torque",
+          "source": "Torque",
+          "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
+          "visibility": "public"
+        }
+      ]
+    }
+  ]
+}
