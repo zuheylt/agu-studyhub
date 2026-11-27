@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "import:syllabus": "tsx scripts/import-syllabus.ts",
-    "check:a11y": "node scripts/check-a11y.mjs"
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
