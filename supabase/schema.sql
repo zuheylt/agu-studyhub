@@ -1,5 +1,9 @@
 -- AGU StudyHub — starter schema (see docs/requirements.md, section D)
 -- Hierarchy: department -> course -> week -> material
+--
+-- The MVP keeps this content in JSON files under data/ (see docs/architecture.md).
+-- The TypeScript types in lib/types.ts mirror these tables; enum values there use
+-- hyphens ('agu-only') where Postgres uses underscores ('agu_only').
 
 create type sharing_mode as enum ('full', 'agu_only', 'syllabus_only');
 create type material_visibility as enum ('public', 'agu_only', 'hidden');
@@ -8,6 +12,7 @@ create type material_type as enum ('slides', 'video', 'syllabus', 'reading', 'la
 
 create table department (
   id    bigint generated always as identity primary key,
+  slug  text not null unique,                    -- e.g. 'common-core' (Department.id in the JSON)
   name  text not null unique
 );
 
@@ -15,6 +20,7 @@ create table course (
   id             bigint generated always as identity primary key,
   department_id  bigint not null references department(id) on delete restrict,
   code           text not null unique,          -- e.g. 'PHYS 101'
+  slug           text not null unique,          -- e.g. 'phys-101', used in /courses/[slug]
   title          text not null,
   instructor     text,
   description    text,
@@ -49,8 +55,9 @@ create table material (
   visibility       material_visibility not null default 'hidden', -- FR-9
   position         int not null default 0,
   created_at       timestamptz not null default now(),
-  updated_at       timestamptz not null default now(),
-  check (url is not null or storage_path is not null)
+  updated_at       timestamptz not null default now()
+  -- url and storage_path may both be null: the material is announced but not
+  -- published yet (e.g. a lecture video shown as "coming soon").
 );
 
 -- Team members who can use the admin interface (FR-8)
@@ -64,6 +71,10 @@ create index on material (week_id);
 
 -- Row Level Security (NFR-3): anonymous users only see public material of
 -- published courses; signed-in @agu.edu.tr users also see agu_only; admins see all.
+-- sharing_mode: 'syllabus_only' hides every material (FR-6). 'agu_only' marks a
+-- course whose own files are restricted (they get visibility 'agu_only'), while
+-- public third-party links in it, such as YouTube videos the instructor
+-- recommends, stay public. Same rules as lib/visibility.ts.
 alter table department enable row level security;
 alter table course     enable row level security;
 alter table week       enable row level security;
@@ -88,7 +99,7 @@ create policy "read visible materials" on material for select using (
     select 1 from week w join course c on c.id = w.course_id
     where w.id = week_id and c.published and c.sharing_mode <> 'syllabus_only'
       and (
-        (visibility = 'public' and c.sharing_mode = 'full')
+        (visibility = 'public' and c.sharing_mode in ('full', 'agu_only'))
         or (visibility in ('public', 'agu_only') and is_agu_user())
       )
   )

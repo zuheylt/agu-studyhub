@@ -36,5 +36,7 @@ materials/
 # Weekly progress reports contain student numbers: keep them local only
 docs/Implementation*Process*Week*.pdf
 docs/Implementation*Process*Week*.docx
-# Raw spreadsheet exports may include the permission tracking sheet: only CSVs are committed
+# The syllabus workbook includes the permission tracking sheet and handoff notes: only the
+# per-course CSVs exported from it are committed
 data/raw/*.xlsx
+docs/*.xlsx
