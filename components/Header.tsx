@@ -31,7 +31,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
               id="header-search"
               name="q"
               type="search"
-              placeholder="Search course code or name"
+              placeholder="Search courses"
               className="h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-500 focus:border-crimson-600"
             />
           </Form>

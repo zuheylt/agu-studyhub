@@ -92,7 +92,7 @@ function WeekLayout({ course, selected }: { course: Course; selected: number | n
 
 function WeekSkeleton() {
   return (
-    <div aria-hidden="true" className="animate-pulse space-y-4">
+    <div aria-hidden="true" className="space-y-4 motion-safe:animate-pulse">
       <div className="h-4 w-20 rounded bg-stone-200" />
       <div className="h-8 w-2/3 rounded bg-stone-200" />
       <div className="h-24 rounded bg-stone-100" />

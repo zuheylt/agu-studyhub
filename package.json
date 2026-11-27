@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "import:syllabus": "tsx scripts/import-syllabus.ts"
+    "import:syllabus": "tsx scripts/import-syllabus.ts",
+    "check:a11y": "node scripts/check-a11y.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -16,6 +17,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
