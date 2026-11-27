@@ -49,3 +49,15 @@ Windows-1254 with semicolons and a multi-line cell: "Çisem Güneş Aktaş" and
 - The Resource Inventory sheet was empty. We added the 14 PhET simulation
   rows for PHYS 101 to `data/raw/resource-inventory.csv`; they should be
   copied into the shared sheet so the sheet stays the source of truth.
+
+## Building the website (Week 3)
+
+| # | Problem we found | How we solved it |
+|---|---|---|
+| 1 | **The Next.js version differs from most tutorials.** `create-next-app` installed Next.js 16.4 with Cache Components switched on. Page `params` and `searchParams` are Promises, and `dynamicParams` is not available. | We read the documentation bundled in `node_modules/next/dist/docs` before writing pages, and followed it. Every course page is prerendered with `generateStaticParams`; only the selected week reads `?week=` and streams in behind a `<Suspense>` boundary. |
+| 2 | **Unknown courses returned "200 OK" instead of "404 Not Found".** `/courses/nope` showed our 404 page, but with status 200. With streaming, the page shell is sent (and the status fixed) before the "course not found" check runs, so search engines and link checkers would treat it as a real page. | `proxy.ts` checks the course slug before rendering starts and sends unknown slugs to the 404 page with a real 404 status. It also redirects wrong capitals (`/courses/PHYS-101` → `/courses/phys-101`). |
+| 3 | **The course page was 1258 px wide on a 390 px phone.** The 14 week buttons in the horizontal bar stretched the whole page grid, so the page scrolled sideways. | A grid column sizes itself to its content by default. Setting the column to `minmax(0, 1fr)` lets the week bar scroll inside the screen instead. We now check every page for horizontal overflow at 390 px. |
+| 4 | **Selecting a week on a phone scrolled the whole page.** We used `scrollIntoView()` to keep the selected week visible in the bar, but it also scrolls every parent, including the page itself. | Only the week bar is scrolled now (`list.scrollTo(...)`), and only when it actually overflows. |
+| 5 | **Keyboard users had to press Tab 14 times to get past the week list.** | Only the current week is in the Tab order. Arrow keys, Home and End move between weeks (tested with Playwright: Tab → Week 3, ↓↓ → Week 5, Enter → `?week=5`). |
+| 6 | **Restricted links must not leak to the browser.** Next.js sends the props of client components to the browser, so passing a whole course to the search or week navigation would also send material links. | Client components only receive codes, titles and week topics. Locked AGU-only cards receive title, type, source and licence, never the link. |
+| 7 | **No high-fidelity mockups in the repository yet.** | We followed the Week 2 wireframes (layout, sections, labels) with the AGU crimson / white / gray palette. Colours are Tailwind theme tokens, so the style guide can be applied in one place. All text/background pairs are at least 7:1 contrast; axe-core reports 0 WCAG 2.1 AA violations. |
