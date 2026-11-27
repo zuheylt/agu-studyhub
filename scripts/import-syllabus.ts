@@ -643,7 +643,7 @@ function readResources(
       week: /^week/,
       title: /resource title|^title$/,
       type: /resource type|^type$/,
-      source: /source/,
+      source: /^source/,
       url: /url|location|link/,
       license: /licen[cs]e|permission$/,
       placement: /placement|section/,
