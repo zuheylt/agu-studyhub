@@ -68,3 +68,31 @@ This structure matches the shared course information and permission
 tracking sheet, so the data collected this week can be imported directly
 into the platform in Week 3.
 
+
+## E. Implementation status (Week 3 MVP)
+
+Status of the first working version (Next.js + JSON content, no database yet).
+✅ done · 🟡 partly done or stubbed · ⏳ planned (Supabase phase)
+
+| **ID** | **Status** | **What exists in this version** | **Still to do** |
+|--------|------------|---------------------------------|-----------------|
+| FR-1   | ✅ | Live search on the homepage; "phys101", "PHYS 101", "physics" and "Physics 1" all find PHYS 101. Department cards list their courses. Course pages have a header search. | |
+| FR-2   | 🟡 | Course description field, 14-week navigation (`?week=3` links), topic, subtopics and learning objectives for every imported week. | Descriptions and the full learning-outcome statements are not in the spreadsheet yet; objectives currently show their codes (LO1, LO2…). |
+| FR-3   | ✅ | Instructor Materials, Lab Content (only when `hasLab`) and External OER Resources sections in every week. | No course has lab hours in the spreadsheet yet, so no Lab section is visible. |
+| FR-4   | ✅ | Every material shows its type, source and licence/permission note; the importer rejects resources without them. | |
+| FR-5   | 🟡 | Stub: AGU-only materials (MBG 206 slides) are shown as locked cards ("Available to AGU students — sign-in coming soon"); their link is never rendered. | ⏳ Real sign-in with Supabase Auth limited to @agu.edu.tr; private storage with signed links. |
+| FR-6   | ✅ | Syllabus-only mode (BENG 427): description and weekly topics only, with a note that materials are not shared at the instructor's request. | |
+| FR-7   | ✅ | Videos are embedded from YouTube (privacy-enhanced youtube-nocookie.com) and never re-hosted; "video coming soon" placeholder when there is no link yet. | PHYS 101 and MATH 151 video links still to be collected. |
+| FR-8   | ⏳ | — | Admin interface (Supabase phase). Until then, content is changed in the spreadsheet and re-imported. |
+| FR-9   | 🟡 | `visibility: "hidden"` hides a material, and a Resource Inventory row with status "Withdrawn" imports as hidden. Takes effect after re-import and redeploy. | ⏳ Immediate hide/remove by an editor from the admin interface. |
+| FR-10  | 🟡 | Import: `npm run import:syllabus` turns the CSV exports of the spreadsheet into course JSON, with validation and clear errors. | ⏳ Export back to CSV; import from the admin interface. |
+
+| **ID** | **Status** | **Evidence in this version** |
+|--------|------------|------------------------------|
+| NFR-1  | ✅ | Layouts checked at 390 px (phone) and 1280 px (desktop); week selector becomes a horizontal bar on phones; no horizontal page scrolling. |
+| NFR-2  | ✅ | Pages are prerendered. On a simulated 10 Mbit/s, 40 ms connection the course pages paint in about 0.25 s and finish loading in about 0.35 s (1.9 s for a page that includes a YouTube player). |
+| NFR-3  | 🟡 | No user data is collected. The site is not deployed yet; on Vercel it will be served over HTTPS only. Private storage and signed links come with Supabase. |
+| NFR-4  | 🟡 | Sharing modes and generated materials follow the permission columns of the Course Overview sheet; every resource needs a licence/permission note. The tracking sheet itself is not yet linked automatically. |
+| NFR-5  | ✅ | axe-core finds 0 WCAG 2.1 A/AA violations on every page type at both widths (`npm run check:a11y`); keyboard week navigation; visible focus; all text contrast ≥ 7:1. |
+| NFR-6  | ✅ | Adding a course = a row in the spreadsheet + `npm run import:syllabus`; no code changes. |
+| NFR-7  | ✅ | No paid services or dependencies; the build is ready for the Vercel free tier (deployment pending). |
