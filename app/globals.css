@@ -1,10 +1,47 @@
 @import "tailwindcss";
 
-@theme inline {
+/*
+ * AGU StudyHub design tokens.
+ * Primary: AGU crimson. Neutrals: Tailwind's gray scale. Every text/background
+ * pair used in the components meets WCAG 2.1 AA (NFR-5); see docs/architecture.md.
+ */
+@theme {
+  --color-crimson-50: #fbf3f4;
+  --color-crimson-100: #f6e1e4;
+  --color-crimson-200: #edc2c8;
+  --color-crimson-300: #df959f;
+  --color-crimson-500: #c23a4e;
+  --color-crimson-600: #a6192e; /* primary: buttons, links, active week */
+  --color-crimson-700: #8a1426; /* hover */
+  --color-crimson-800: #6e0f1e;
+  --color-crimson-900: #520b16;
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f5f4; /* hero band, OER section */
+  --color-ink: #1c1917; /* body text */
+  --color-ink-muted: #57534e; /* secondary text, 7.0:1 on white */
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background: #ffffff;
-  color: #1f2937;
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  /* Visible focus for keyboard users on every interactive element (NFR-5). */
+  :focus-visible {
+    outline: 3px solid var(--color-crimson-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
 }
