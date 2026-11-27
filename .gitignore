@@ -1,10 +1,28 @@
+# dependencies
 node_modules/
+.pnp
+.pnp.*
+
+# next.js / build output
 .next/
 out/
+build/
 dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# testing
+coverage/
+test-results/
+playwright-report/
+
+# deployment / env
 .vercel/
 .env
 .env*.local
+*.pem
+
+# misc
 .DS_Store
 *.log
 
@@ -14,3 +32,9 @@ materials/
 *.ppt
 *.mp4
 *.mov
+
+# Weekly progress reports contain student numbers: keep them local only
+docs/Implementation*Process*Week*.pdf
+docs/Implementation*Process*Week*.docx
+# Raw spreadsheet exports may include the permission tracking sheet: only CSVs are committed
+data/raw/*.xlsx
