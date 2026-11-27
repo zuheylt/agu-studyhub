@@ -1,0 +1,17 @@
+[
+  {
+    "id": "common-core",
+    "name": "Common Core",
+    "aliases": ["Common Core Courses"]
+  },
+  {
+    "id": "mbg",
+    "name": "Molecular Biology and Genetics",
+    "aliases": ["MBG"]
+  },
+  {
+    "id": "bioengineering",
+    "name": "Bioengineering",
+    "aliases": ["BENG"]
+  }
+]
