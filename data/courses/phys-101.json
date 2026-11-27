@@ -58,7 +58,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/moving-man",
-          "source": "The Moving Man",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -90,7 +90,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/vector-addition",
-          "source": "Vector Addition",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -122,7 +122,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/projectile-motion",
-          "source": "Projectile Motion",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -154,7 +154,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics",
-          "source": "Forces and Motion: Basics",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -188,7 +188,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/friction",
-          "source": "Friction",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -221,7 +221,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/energy-skate-park-basics",
-          "source": "Energy Skate Park: Basics",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -264,7 +264,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/energy-skate-park",
-          "source": "Energy Skate Park",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -298,7 +298,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/gravity-and-orbits",
-          "source": "Gravity and Orbits",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         },
@@ -308,7 +308,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/gravity-force-lab",
-          "source": "Gravity Force Lab",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -341,7 +341,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/collision-lab",
-          "source": "Collision Lab",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -375,7 +375,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/collision-lab",
-          "source": "Collision Lab",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -410,7 +410,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/balancing-act",
-          "source": "Balancing Act",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         },
@@ -420,7 +420,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/torque",
-          "source": "Torque",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
@@ -453,7 +453,7 @@
           "type": "simulation",
           "section": "oer",
           "url": "https://phet.colorado.edu/en/simulations/torque",
-          "source": "Torque",
+          "source": "PhET Interactive Simulations, University of Colorado Boulder",
           "license": "PhET Interactive Simulations, University of Colorado Boulder, CC BY 4.0",
           "visibility": "public"
         }
