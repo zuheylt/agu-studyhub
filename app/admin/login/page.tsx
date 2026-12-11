@@ -6,7 +6,7 @@ export default async function LoginPage(props: PageProps<"/admin/login">) {
     <div className="mx-auto max-w-md rounded-lg border border-stone-200 bg-white p-6 sm:p-8">
       <h1 className="text-2xl font-bold text-stone-900">Sign in to the admin panel</h1>
       <p className="mt-2 text-sm text-stone-700">
-        For the StudyHub team. We email you a one-time sign-in link; no password needed.
+        For the StudyHub team. We email you a one-time code; no password needed.
       </p>
       <Suspense>
         <LinkError searchParams={props.searchParams} />

@@ -35,12 +35,12 @@ export function LoginForm() {
           <input type="hidden" name="step" value="code" />
           <input type="hidden" name="email" value={state.email} />
           <p role="status" className="rounded-md bg-stone-100 p-3 text-sm text-stone-800">
-            We sent an email to <strong>{state.email}</strong>. Click the link in it, opening it{" "}
-            <strong>in this browser</strong> on this device. If the email shows a code, you can type it below instead.
+            We sent an email to <strong>{state.email}</strong>. Type the code from it below, or click the link in it
+            (that also works on another device).
           </p>
           <div>
             <label htmlFor="code" className={labelClass}>
-              Code (if the email has one)
+              Code
             </label>
             <input
               id="code"
@@ -53,9 +53,8 @@ export function LoginForm() {
               aria-describedby="code-hint"
             />
             <p id="code-hint" className={hintClass}>
-              Didn&apos;t get it? Check the spam folder. Only addresses that are members of the team&apos;s Supabase
-              organization receive emails until we set up our own email sender. Reload this page to request a new one
-              (at most one per minute).
+              Didn&apos;t get it? Check the spam folder, or reload this page to request a new one (at most one per
+              minute).
             </p>
           </div>
           <button type="submit" className={`${primaryButton} w-full`} disabled={pending}>
