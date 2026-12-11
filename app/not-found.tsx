@@ -4,8 +4,8 @@ import { Header } from "@/components/Header";
 import { getCourseSummaries } from "@/lib/data";
 
 /** 404 for unknown courses (notFound() in /courses/[slug]) and any unknown URL. */
-export default function NotFound() {
-  const courses = getCourseSummaries();
+export default async function NotFound() {
+  const courses = await getCourseSummaries();
   return (
     <>
       <Header showSearch />

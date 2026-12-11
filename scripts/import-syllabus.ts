@@ -330,7 +330,7 @@ interface CourseInfo {
 /**
  * Permission Status → sharing mode (FR-5, FR-6). An explicit "Sharing Mode"
  * column wins if the team adds one. Anything unrecognised falls back to the
- * safest mode, syllabus-only, which is also the default in schema.sql.
+ * safest mode, syllabus-only, which is also the database default.
  */
 export function sharingModeFromPermission(status: string): SharingMode | null {
   const s = clean(status).toLowerCase();

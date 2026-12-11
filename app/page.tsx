@@ -7,9 +7,8 @@ import { SharingBadge, sharingModeDescription } from "@/components/SharingBadge"
 import { getCourseSummaries, getDepartments } from "@/lib/data";
 import type { SharingMode } from "@/lib/types";
 
-export default function Home() {
-  const courses = getCourseSummaries();
-  const departments = getDepartments();
+export default async function Home() {
+  const [courses, departments] = await Promise.all([getCourseSummaries(), getDepartments()]);
 
   const hero = (
     <>

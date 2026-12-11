@@ -2,7 +2,7 @@ import type { Course, Material, MaterialSection } from "./types";
 
 /**
  * Who sees what (FR-5, FR-6, FR-9). Mirrors the row-level security policy
- * "read visible materials" in supabase/schema.sql, so the rules stay the
+ * "read visible materials" in supabase/migrations/, so the rules stay the
  * same when the data moves to Supabase:
  *
  * - syllabus-only course → no materials at all, only description and topics;

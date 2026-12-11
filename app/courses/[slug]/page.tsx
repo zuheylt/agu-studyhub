@@ -11,13 +11,13 @@ import { getCourse, getCourses, getDepartment } from "@/lib/data";
 import type { Course } from "@/lib/types";
 
 /** Every course is prerendered at build time; unknown slugs get the 404 page. */
-export function generateStaticParams() {
-  return getCourses().map((course) => ({ slug: course.slug }));
+export async function generateStaticParams() {
+  return (await getCourses()).map((course) => ({ slug: course.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getCourse(slug);
   if (!course) return { title: "Course not found · AGU StudyHub" };
   return {
     title: `${course.code} ${course.title} · AGU StudyHub`,
@@ -27,36 +27,70 @@ export async function generateMetadata(props: PageProps<"/courses/[slug]">): Pro
   };
 }
 
-export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
-  const { slug } = await props.params;
-  const course = getCourse(slug);
-  if (!course) notFound();
-
+export default function CoursePage(props: PageProps<"/courses/[slug]">) {
+  // Header and footer are the same for every course. The course itself is
+  // read from the URL inside a Suspense boundary, so Next.js can prerender
+  // this page again whenever the content changes in /admin (and use the
+  // header + skeleton as an instant shell for courses added later).
   return (
     <>
       <Header showSearch />
       <main id="main" className="flex-1">
-        <CourseHeader course={course} />
-
-        {course.weeks.length === 0 ? (
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <div className="rounded-lg border border-dashed border-stone-300 px-6 py-10 text-center">
-              <p className="font-semibold text-stone-900">The weekly plan for this course is being prepared.</p>
-              <p className="mt-1 text-stone-600">Weekly topics and materials will appear here once they are added.</p>
-            </div>
-          </div>
-        ) : (
-          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:py-10">
-            {/* Only the selected week depends on the URL (?week=3), so it
-                streams in; the course header above stays in the static shell. */}
-            <Suspense fallback={<WeekLayout course={course} selected={null} />}>
-              <SelectedWeek course={course} searchParams={props.searchParams} />
-            </Suspense>
-          </div>
-        )}
+        <Suspense fallback={<CourseSkeleton />}>
+          <CourseBody params={props.params} searchParams={props.searchParams} />
+        </Suspense>
       </main>
       <Footer />
     </>
+  );
+}
+
+async function CourseBody({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/courses/[slug]">["params"];
+  searchParams: PageProps<"/courses/[slug]">["searchParams"];
+}) {
+  const { slug } = await params;
+  const course = await getCourse(slug);
+  if (!course) notFound();
+  const department = await getDepartment(course.departmentId);
+
+  return (
+    <>
+      <CourseHeader course={course} departmentName={department?.name ?? ""} />
+
+      {course.weeks.length === 0 ? (
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <div className="rounded-lg border border-dashed border-stone-300 px-6 py-10 text-center">
+            <p className="font-semibold text-stone-900">The weekly plan for this course is being prepared.</p>
+            <p className="mt-1 text-stone-600">Weekly topics and materials will appear here once they are added.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:py-10">
+          {/* Only the selected week depends on the URL (?week=3), so it
+              streams in; the course header above stays in the static shell. */}
+          <Suspense fallback={<WeekLayout course={course} selected={null} />}>
+            <SelectedWeek course={course} searchParams={searchParams} />
+          </Suspense>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CourseSkeleton() {
+  return (
+    <div aria-hidden="true" className="border-b border-stone-200 bg-surface-muted motion-safe:animate-pulse">
+      <div className="mx-auto max-w-6xl space-y-3 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="h-4 w-40 rounded bg-stone-200" />
+        <div className="h-4 w-64 rounded bg-stone-200" />
+        <div className="h-9 w-2/3 rounded bg-stone-200" />
+        <div className="h-4 w-full max-w-3xl rounded bg-stone-200" />
+      </div>
+    </div>
   );
 }
 
@@ -101,8 +135,7 @@ function WeekSkeleton() {
   );
 }
 
-function CourseHeader({ course }: { course: Course }) {
-  const department = getDepartment(course.departmentId);
+function CourseHeader({ course, departmentName }: { course: Course; departmentName: string }) {
   return (
     <div className="border-b border-stone-200 bg-surface-muted">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
@@ -116,7 +149,7 @@ function CourseHeader({ course }: { course: Course }) {
             <li aria-hidden="true">/</li>
             <li>
               <Link href="/#departments" className="hover:text-crimson-700 hover:underline">
-                {department?.name}
+                {departmentName}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -126,7 +159,7 @@ function CourseHeader({ course }: { course: Course }) {
           </ol>
         </nav>
         <p className="mt-4 text-sm font-semibold text-stone-700">
-          <span className="text-crimson-700">{course.code}</span> · {department?.name}
+          <span className="text-crimson-700">{course.code}</span> · {departmentName}
           {course.instructor && <> · {course.instructor}</>}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">

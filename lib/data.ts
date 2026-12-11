@@ -1,71 +1,123 @@
 /**
- * Read-only access to the course content in /data.
+ * Read-only access to the course content for the public website.
  *
- * This is the only module that touches the JSON files, so swapping it for
- * Supabase queries later does not change any page or component
- * (see docs/architecture.md). Server-side only: material URLs of AGU-only
- * items must never be passed to client components.
+ * The content lives in Supabase (supabase/migrations/). Everything is read as
+ * an anonymous visitor, so row-level security applies: hidden materials and
+ * syllabus-only courses return no materials, and AGU-only materials come
+ * without their link. The result is cached for all visitors and refreshed
+ * immediately when someone saves a change in /admin (updateTag("content")),
+ * or at the latest after an hour for changes made directly in Supabase.
+ *
+ * Server-side only: never pass whole courses to client components.
  */
-import departmentsJson from "@/data/departments.json";
-import coursesJson from "@/data/courses";
-import { CourseSchema, DepartmentsSchema, formatIssues } from "./schema";
-import type { Course, CourseSummary, Department } from "./types";
+import { cacheLife, cacheTag } from "next/cache";
+import { fromDbEnum } from "./db-enums";
+import { publicFileUrl } from "./supabase/env";
+import { createPublicClient } from "./supabase/server";
+import type { Course, CourseSummary, Department, Material, Week } from "./types";
 
-function load(): { departments: Department[]; courses: Course[] } {
-  const departments = DepartmentsSchema.parse(departmentsJson);
-  const departmentIds = new Set(departments.map((d) => d.id));
+export const CONTENT_TAG = "content";
 
-  const courses = coursesJson.map((raw, i) => {
-    const result = CourseSchema.safeParse(raw);
-    const label = (raw as { slug?: string })?.slug ?? `entry ${i}`;
-    if (!result.success) {
-      throw new Error(
-        `data/courses/${label}.json is invalid:\n  ${formatIssues(result.error).join("\n  ")}`,
-      );
-    }
-    if (!departmentIds.has(result.data.departmentId)) {
-      throw new Error(
-        `data/courses/${label}.json: departmentId "${result.data.departmentId}" is not in data/departments.json`,
-      );
-    }
-    return result.data;
-  });
+interface Content {
+  departments: Department[];
+  courses: Course[];
+}
 
-  const slugs = new Set<string>();
-  for (const c of courses) {
-    if (slugs.has(c.slug)) throw new Error(`two courses use the slug "${c.slug}"`);
-    slugs.add(c.slug);
+async function loadContent(): Promise<Content> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+
+  const db = createPublicClient();
+  const [departments, courses, materials] = await Promise.all([
+    db.from("department").select("slug, name, aliases").order("name"),
+    db
+      .from("course")
+      .select(
+        "code, slug, title, instructor, description, has_lab, sharing_mode, department(slug), week(id, week_number, topic, subtopics, learning_objectives)",
+      )
+      .eq("published", true),
+    db
+      .from("public_material")
+      .select("id, week_id, title, type, section, url, storage_path, source, licence_note, visibility, position")
+      .order("position")
+      .order("id"),
+  ]);
+  for (const result of [departments, courses, materials]) {
+    if (result.error) throw new Error(`Supabase: ${result.error.message}`);
   }
-  courses.sort((a, b) => a.code.localeCompare(b.code, "en"));
-  return { departments, courses };
+
+  const byWeek = new Map<number, Material[]>();
+  for (const m of materials.data!) {
+    const material: Material = {
+      id: String(m.id),
+      title: m.title,
+      type: fromDbEnum(m.type),
+      section: m.section,
+      url: m.url ?? (m.storage_path ? publicFileUrl(m.storage_path) : undefined),
+      source: m.source,
+      license: m.licence_note,
+      visibility: fromDbEnum(m.visibility),
+    };
+    if (!material.url) delete material.url;
+    byWeek.set(m.week_id, [...(byWeek.get(m.week_id) ?? []), material]);
+  }
+
+  return {
+    departments: departments.data!.map((d) => ({ id: d.slug, name: d.name, aliases: d.aliases })),
+    courses: courses
+      .data!.map((c): Course => {
+        const department = c.department as unknown as { slug: string } | null;
+        const weeks: Week[] = (c.week ?? [])
+          .map((w) => ({
+            number: w.week_number,
+            topic: w.topic,
+            subtopics: w.subtopics,
+            objectives: w.learning_objectives,
+            materials: byWeek.get(w.id) ?? [],
+          }))
+          .sort((a, b) => a.number - b.number);
+        return {
+          code: c.code,
+          slug: c.slug,
+          title: c.title,
+          departmentId: department?.slug ?? "",
+          instructor: c.instructor,
+          description: c.description,
+          sharingMode: fromDbEnum(c.sharing_mode),
+          hasLab: c.has_lab,
+          weeks,
+        };
+      })
+      .sort((a, b) => a.code.localeCompare(b.code, "en")),
+  };
 }
 
-const { departments, courses } = load();
-
-export function getDepartments(): Department[] {
-  return departments;
+export async function getDepartments(): Promise<Department[]> {
+  return (await loadContent()).departments;
 }
 
-export function getDepartment(id: string): Department | undefined {
-  return departments.find((d) => d.id === id);
+export async function getDepartment(id: string): Promise<Department | undefined> {
+  return (await loadContent()).departments.find((d) => d.id === id);
 }
 
-export function getCourses(): Course[] {
-  return courses;
+export async function getCourses(): Promise<Course[]> {
+  return (await loadContent()).courses;
 }
 
-export function getCourse(slug: string): Course | undefined {
-  return courses.find((c) => c.slug === slug);
+export async function getCourse(slug: string): Promise<Course | undefined> {
+  return (await loadContent()).courses.find((c) => c.slug === slug);
 }
 
 /** Safe-to-serialise summaries for client components (no materials, no URLs). */
-export function getCourseSummaries(): CourseSummary[] {
+export async function getCourseSummaries(): Promise<CourseSummary[]> {
+  const { courses, departments } = await loadContent();
   return courses.map((c) => ({
     code: c.code,
     slug: c.slug,
     title: c.title,
     departmentId: c.departmentId,
-    departmentName: getDepartment(c.departmentId)?.name ?? c.departmentId,
+    departmentName: departments.find((d) => d.id === c.departmentId)?.name ?? c.departmentId,
     instructor: c.instructor,
     sharingMode: c.sharingMode,
     weekCount: c.weeks.length,
