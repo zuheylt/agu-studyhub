@@ -34,8 +34,9 @@ playwright-report/
 *.mov
 
 # Weekly progress reports contain student numbers: keep them local only
-docs/Implementation*Process*Week*.pdf
-docs/Implementation*Process*Week*.docx
+docs/*.pdf
+docs/*.docx
+docs/*.doc
 # The syllabus workbook includes the permission tracking sheet and handoff notes: only the
 # per-course CSVs exported from it are committed
 data/raw/*.xlsx
