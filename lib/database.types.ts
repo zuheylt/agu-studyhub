@@ -55,6 +55,8 @@ export type MaterialRow = {
   position: number;
   created_at: string;
   updated_at: string;
+  /** Set when the material is in "Recently deleted" (not on the website). */
+  deleted_at: string | null;
 };
 export type ChangeLogRow = {
   id: number;
