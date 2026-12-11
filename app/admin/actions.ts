@@ -1,7 +1,6 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdminAction } from "@/lib/admin/auth";
@@ -10,80 +9,9 @@ import { PRIVATE_BUCKET } from "@/lib/supabase/env";
 import { CONTENT_TAG } from "@/lib/data";
 import { normaliseCode, slugify } from "@/lib/import/syllabus";
 import type { VisibilityDb } from "@/lib/database.types";
-import { createUserClient } from "@/lib/supabase/server";
 
 /** What a form shows after a server action: an error, or a short confirmation. */
 export type FormState = { error?: string; ok?: string } | null;
-
-export type LoginState = { step: "email" | "code"; email: string; error?: string };
-
-// ---------------------------------------------------------------------------
-// Sign-in with a one-time code sent by email (Supabase Auth)
-
-export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!z.email().safeParse(email).success) {
-    return { step: "email", email, error: "Enter a valid email address." };
-  }
-  const db = await createUserClient();
-
-  if (formData.get("step") === "email") {
-    const h = await headers();
-    const origin = h.get("origin") ?? `https://${h.get("host")}`;
-    const { error } = await db.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: `${origin}/auth/callback` },
-    });
-    if (error) {
-      return {
-        step: "email",
-        email,
-        error:
-          error.status === 429
-            ? "Too many sign-in emails were sent. Wait a few minutes and try again."
-            : `Could not send the email: ${error.message}`,
-      };
-    }
-    return { step: "code", email };
-  }
-
-  const token = String(formData.get("code") ?? "").replace(/\s/g, "");
-  if (!/^\d{6,10}$/.test(token)) {
-    return { step: "code", email, error: "Enter the code from the email (only digits)." };
-  }
-  const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
-  if (error) {
-    return { step: "code", email, error: "That code is wrong or has expired. Each code works once (also not after the link in the same email was used). Reload this page to request a new one." };
-  }
-  redirect("/admin");
-}
-
-/**
- * The button on /auth/callback (the page the email link opens). The one-time
- * token is only used here, never when the page is merely opened, so mail
- * scanners that open links cannot use it up. See app/auth/callback/page.tsx.
- */
-export async function confirmSignIn(formData: FormData) {
-  const tokenHash = String(formData.get("token_hash") ?? "");
-  const type = String(formData.get("type") ?? "");
-  const code = String(formData.get("code") ?? "");
-  const db = await createUserClient();
-
-  let ok = false;
-  if (tokenHash && (type === "email" || type === "magiclink" || type === "signup")) {
-    ok = !(await db.auth.verifyOtp({ token_hash: tokenHash, type })).error;
-  } else if (code) {
-    // Supabase's default email: a PKCE code, only valid in the browser that asked for it.
-    ok = !(await db.auth.exchangeCodeForSession(code)).error;
-  }
-  redirect(ok ? "/admin" : "/admin/login?error=link");
-}
-
-export async function signOut() {
-  const db = await createUserClient();
-  await db.auth.signOut();
-  redirect("/admin/login");
-}
 
 // ---------------------------------------------------------------------------
 // Helpers

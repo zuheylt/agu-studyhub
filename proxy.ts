@@ -12,9 +12,11 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
  *    page keeps its own notFound() as a second line of defence, and if the
  *    database cannot be reached we let the request through to it.
  *
- * 2. /admin: refreshes the Supabase sign-in cookies and sends signed-out
- *    visitors to the login page. This is only a convenience; every admin page
- *    and server action checks the session and admin rights again itself.
+ * 2. /admin, /signin, /materials/[id]: refreshes the Supabase sign-in cookies
+ *    (a refreshed session must be saved here: server components cannot set
+ *    cookies). On /admin it also sends signed-out visitors to the login page.
+ *    This is only a convenience; every admin page and server action checks
+ *    the session and admin rights again itself.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -73,7 +75,7 @@ async function refreshSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname } = request.nextUrl;
-  if (!data?.claims && pathname !== "/admin/login") {
+  if (!data?.claims && pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
@@ -83,5 +85,5 @@ async function refreshSession(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/courses/:slug", "/admin", "/admin/:path*"],
+  matcher: ["/courses/:slug", "/admin", "/admin/:path*", "/signin", "/materials/:id"],
 };
