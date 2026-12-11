@@ -26,7 +26,12 @@ interface Content {
 async function loadContent(): Promise<Content> {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  // updateTag(CONTENT_TAG) in /admin refreshes this at once. "minutes" (rebuild
+  // in the background after 1 minute) is the safety net for a race in Next.js:
+  // a page rebuild that read the data just before a change, but is saved just
+  // after it, counts as fresh. With "hours" that old page stayed up to an hour;
+  // now about a minute. See dev-notes, Week 4 #17.
+  cacheLife("minutes");
 
   const db = createPublicClient();
   const [departments, courses, materials] = await Promise.all([

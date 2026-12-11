@@ -23,7 +23,10 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
               Admin
             </span>
           </Link>
-          <Link href="/" className="text-sm font-medium text-stone-700 hover:text-crimson-700">
+          {/* No prefetch from the admin panel: a prefetch rebuilds the public page,
+              and one running while the admin saves can store the old version
+              (dev-notes, Week 4 #17). */}
+          <Link href="/" prefetch={false} className="text-sm font-medium text-stone-700 hover:text-crimson-700">
             View website →
           </Link>
         </div>
