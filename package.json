@@ -9,9 +9,12 @@
     "lint": "eslint",
     "import:syllabus": "tsx scripts/import-syllabus.ts",
     "check:a11y": "node scripts/check-a11y.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "export:seed": "tsx scripts/export-seed.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -26,6 +29,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "playwright": "^1.65.1",
+    "supabase": "3.3.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
