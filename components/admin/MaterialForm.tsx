@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { saveMaterial, type FormState } from "@/app/admin/actions";
-import type { MaterialRow, MaterialTypeDb, VisibilityDb } from "@/lib/database.types";
+import type { MaterialRow, MaterialTypeDb, SectionDb, SharingModeDb, VisibilityDb } from "@/lib/database.types";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { PRIVATE_BUCKET, PUBLIC_BUCKET } from "@/lib/supabase/env";
 import { hintClass, inputClass, labelClass, primaryButton, secondaryButton } from "./ui";
@@ -22,13 +22,19 @@ const TYPES: [MaterialTypeDb, string][] = [
 ];
 
 const VISIBILITY: [VisibilityDb, string, string][] = [
-  ["public", "Everyone", "Shown on the course page; anyone can open it."],
+  ["public", "Everyone", "Anyone can open it on the course page."],
   [
     "agu_only",
     "AGU students only",
-    "Shown as a locked card. The link or file is never sent to visitors until AGU sign-in exists.",
+    "Visitors see the title with a lock; only AGU students will be able to open it.",
   ],
-  ["hidden", "Hidden", "Not shown on the website (draft, or withdrawn by the instructor)."],
+  ["hidden", "Nobody (hidden)", "Not on the website: a draft, or the instructor withdrew permission."],
+];
+
+const SECTION_CHOICES: [SectionDb, string, string][] = [
+  ["instructor", "Instructor materials", "the instructor's own slides, recordings, notes"],
+  ["lab", "Lab content", "lab explanations and protocols"],
+  ["oer", "External resources", "free material from elsewhere: PhET, open textbooks, videos"],
 ];
 
 type Location = "link" | "file" | "none";
@@ -54,6 +60,8 @@ function safeFileName(name: string): string {
 
 export function MaterialForm({
   courseSlug,
+  sharingMode,
+  instructor,
   hasLab,
   weeks,
   material,
@@ -62,6 +70,9 @@ export function MaterialForm({
   cancelHref,
 }: {
   courseSlug: string;
+  /** The course's permission: decides the starting "who can see it". */
+  sharingMode: SharingModeDb;
+  instructor: string;
   hasLab: boolean;
   weeks: { id: number; number: number; topic: string }[];
   material?: EditableMaterial;
@@ -71,8 +82,10 @@ export function MaterialForm({
   cancelHref: string;
 }) {
   const [location, setLocation] = useState<Location>(
-    material ? (material.url ? "link" : material.storage_path ? "file" : "none") : "link",
+    material ? (material.url ? "link" : material.storage_path ? "file" : "none") : "file",
   );
+  const defaultVisibility: VisibilityDb =
+    material?.visibility ?? (sharingMode === "full" ? "public" : sharingMode === "agu_only" ? "agu_only" : "hidden");
   const [uploading, setUploading] = useState(false);
 
   const [state, dispatch, pending] = useActionState(async (prev: FormState, formData: FormData) => {
@@ -104,113 +117,89 @@ export function MaterialForm({
   }
 
   const busy = pending || uploading;
+  const sections = SECTION_CHOICES.filter(([value]) => value !== "lab" || hasLab || material?.section === "lab");
 
   return (
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
       {material && <input type="hidden" name="id" value={material.id} />}
       <input type="hidden" name="new_storage_path" value="" />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      {sharingMode === "syllabus_only" && (
+        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-300">
+          This course is set to <strong>weekly topics only</strong>, so the website shows no materials at all. You can
+          still add materials here; they appear once the instructor allows it (course details).
+        </p>
+      )}
+
+      <fieldset className="space-y-4">
+        <legend className="text-base font-bold text-stone-900">1. What is it?</legend>
+        <div>
           <label htmlFor="title" className={labelClass}>
-            Title
+            Title (shown to students)
           </label>
           <input id="title" name="title" required defaultValue={material?.title} className={inputClass} placeholder="e.g. Lecture slides: week 3" />
         </div>
-
-        <div>
-          <label htmlFor="week_id" className={labelClass}>
-            Week
-          </label>
-          <select id="week_id" name="week_id" defaultValue={material?.week_id ?? defaultWeekId} className={inputClass}>
-            {weeks.map((w) => (
-              <option key={w.id} value={w.id}>
-                Week {w.number}: {w.topic.length > 50 ? `${w.topic.slice(0, 50)}…` : w.topic}
-              </option>
-            ))}
-          </select>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="week_id" className={labelClass}>
+              Week
+            </label>
+            <select id="week_id" name="week_id" defaultValue={material?.week_id ?? defaultWeekId} className={inputClass}>
+              {weeks.map((w) => (
+                <option key={w.id} value={w.id}>
+                  Week {w.number}: {w.topic.length > 50 ? `${w.topic.slice(0, 50)}…` : w.topic}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="type" className={labelClass}>
+              Kind of material
+            </label>
+            <select id="type" name="type" defaultValue={material?.type ?? "slides"} className={inputClass}>
+              {TYPES.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-
         <div>
-          <label htmlFor="type" className={labelClass}>
-            Type
+          <label htmlFor="section" className={labelClass}>
+            Where on the course page
           </label>
-          <select id="type" name="type" defaultValue={material?.type ?? "slides"} className={inputClass}>
-            {TYPES.map(([value, label]) => (
+          <select
+            id="section"
+            name="section"
+            defaultValue={material?.section ?? "instructor"}
+            className={inputClass}
+            aria-describedby="section-hint"
+          >
+            {sections.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
           </select>
-        </div>
-
-        <div>
-          <label htmlFor="section" className={labelClass}>
-            Section on the course page
-          </label>
-          <select id="section" name="section" defaultValue={material?.section ?? "instructor"} className={inputClass}>
-            <option value="instructor">Instructor materials</option>
-            {(hasLab || material?.section === "lab") && <option value="lab">Lab content</option>}
-            <option value="oer">External OER resources</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="source" className={labelClass}>
-            Source / author
-          </label>
-          <input id="source" name="source" required defaultValue={material?.source} className={inputClass} placeholder="e.g. instructor's name, or PhET, CU Boulder" />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label htmlFor="licence_note" className={labelClass}>
-            Licence or permission note
-          </label>
-          <input
-            id="licence_note"
-            name="licence_note"
-            required
-            defaultValue={material?.licence_note}
-            className={inputClass}
-            aria-describedby="licence-hint"
-            placeholder="e.g. Shared with the instructor's permission"
-          />
-          <p id="licence-hint" className={hintClass}>
-            Shown under the material (FR-4). It must match the permission tracking sheet, e.g. &quot;Shared with the
-            instructor&apos;s permission (email, 20 Nov 2026)&quot; or &quot;CC BY 4.0&quot;.
-          </p>
-        </div>
-      </div>
-
-      <fieldset>
-        <legend className={labelClass}>Who can see it</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          {VISIBILITY.map(([value, label, hint]) => (
-            <label key={value} className="flex gap-2 rounded-md border border-stone-300 bg-white p-3 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50">
-              <input
-                type="radio"
-                name="visibility"
-                value={value}
-                defaultChecked={(material?.visibility ?? "public") === value}
-                className="mt-1 accent-crimson-600"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-stone-900">{label}</span>
-                <span className="block text-xs text-stone-600">{hint}</span>
-              </span>
-            </label>
-          ))}
+          <ul id="section-hint" className={`${hintClass} space-y-0.5`}>
+            {sections.map(([value, label, hint]) => (
+              <li key={value}>
+                <strong className="font-semibold">{label}:</strong> {hint}
+              </li>
+            ))}
+          </ul>
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend className={labelClass}>Where is it?</legend>
-        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-800">
+      <fieldset className="border-t border-stone-200 pt-5">
+        <legend className="text-base font-bold text-stone-900">2. The file or link</legend>
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-800">
           {(
             [
+              ["file", "Upload a file (PDF, slides…)"],
               ["link", "A link (YouTube, PhET, a website…)"],
-              ["file", "A file I upload"],
-              ["none", "Not available yet (“coming soon”)"],
+              ["none", "Not ready yet (shows “coming soon”)"],
             ] as [Location, string][]
           ).map(([value, label]) => (
             <label key={value} className="flex items-center gap-2">
@@ -243,8 +232,8 @@ export function MaterialForm({
               aria-describedby="url-hint"
             />
             <p id="url-hint" className={hintClass}>
-              YouTube links are embedded as a player on the course page. Upload videos to YouTube (Unlisted is fine)
-              rather than here.
+              Copy it from the browser&apos;s address bar. YouTube videos play right on the course page. Put lecture
+              videos on YouTube (&quot;Unlisted&quot; is fine) and paste the link here.
             </p>
           </div>
         )}
@@ -277,11 +266,75 @@ export function MaterialForm({
               aria-describedby="file-hint"
             />
             <p id="file-hint" className={hintClass}>
-              PDF, slides, documents or images, up to 50 MB. Public files go to the public storage bucket; AGU-only and
-              hidden files to the private one.
+              PDF, PowerPoint, Word or images, up to 50 MB. Videos are too large: use a YouTube link instead.
             </p>
           </div>
         )}
+      </fieldset>
+
+      <fieldset className="border-t border-stone-200 pt-5">
+        <legend className="text-base font-bold text-stone-900">3. Who can see it?</legend>
+        {!material && sharingMode === "agu_only" && (
+          <p className={hintClass}>
+            This course&apos;s files are for AGU students only, so that is selected. Free public material (YouTube,
+            PhET…) can be for everyone.
+          </p>
+        )}
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {VISIBILITY.map(([value, label, hint]) => (
+            <label key={value} className="flex gap-2 rounded-md border border-stone-300 bg-white p-3 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50">
+              <input
+                type="radio"
+                name="visibility"
+                value={value}
+                defaultChecked={defaultVisibility === value}
+                className="mt-1 accent-crimson-600"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-stone-900">{label}</span>
+                <span className="block text-xs text-stone-600">{hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-4 border-t border-stone-200 pt-5">
+        <legend className="text-base font-bold text-stone-900">4. Where it comes from</legend>
+        <p className="text-sm text-stone-700">
+          Both are shown under the material on the website. Nothing may be published without them.
+        </p>
+        <div>
+          <label htmlFor="source" className={labelClass}>
+            Made by
+          </label>
+          <input
+            id="source"
+            name="source"
+            required
+            defaultValue={material?.source}
+            className={inputClass}
+            placeholder={instructor ? `e.g. ${instructor}, or PhET Interactive Simulations` : "e.g. the instructor's name, or PhET Interactive Simulations"}
+          />
+        </div>
+        <div>
+          <label htmlFor="licence_note" className={labelClass}>
+            Permission
+          </label>
+          <input
+            id="licence_note"
+            name="licence_note"
+            required
+            defaultValue={material?.licence_note}
+            className={inputClass}
+            aria-describedby="licence-hint"
+            placeholder="e.g. Shared with the instructor's permission"
+          />
+          <p id="licence-hint" className={hintClass}>
+            Why we may share it, as written in the permission tracking sheet: &quot;Shared with the instructor&apos;s
+            permission (email, 20 Nov 2026)&quot;, or the licence of free material, e.g. &quot;CC BY 4.0&quot;.
+          </p>
+        </div>
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-stone-200 pt-5">
