@@ -141,6 +141,11 @@ trigger. It records who made the change, when, and the row before and after.
     session and admin rights themselves.
 - **Client components** receive only codes, titles and week topics, never
   material links.
+- **`/auth/callback`**, where the link in the sign-in email leads, does not
+  sign in when it is opened. It shows a button, and the one-time token is used
+  only when the button is pressed. Mail scanners such as Microsoft Safe Links
+  open every link in an email and would otherwise use up the token (dev-notes,
+  Week 4 #16).
 
 ## File uploads
 
