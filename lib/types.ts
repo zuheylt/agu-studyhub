@@ -1,9 +1,9 @@
 /**
  * Content model for AGU StudyHub (docs/requirements.md, section D).
  *
- * In this version the content lives in JSON files under /data. The same four
- * levels map one-to-one onto the Supabase tables in supabase/schema.sql
- * (department → course → week → material); see docs/architecture.md.
+ * The content lives in Supabase (supabase/migrations/); lib/data.ts converts the
+ * rows into these types. The importer still writes the same shape as JSON
+ * (data/courses/*.json), which scripts/export-seed.ts loads into Supabase.
  *
  * Enum values use hyphens here ("agu-only"); the Postgres enums use
  * underscores ("agu_only"). The mapping is mechanical: replace "-" with "_".
@@ -19,7 +19,8 @@ export type MaterialType =
   | "reading"
   | "lab-explanation"
   | "oer"
-  | "simulation";
+  | "simulation"
+  | "other";
 
 /** The three sections of a week (FR-3). */
 export type MaterialSection = "instructor" | "lab" | "oer";
@@ -36,7 +37,7 @@ export interface Department {
 }
 
 export interface Material {
-  /** Stable id, e.g. "phys-101-w3-vector-addition". */
+  /** Database id as text (JSON files: e.g. "phys-101-w3-vector-addition"). */
   id: string;
   title: string;
   type: MaterialType;
@@ -51,7 +52,7 @@ export interface Material {
 }
 
 export interface Week {
-  /** 1–16. Most courses have 14 weeks; schema.sql allows up to 16. */
+  /** 1–16. Most courses have 14 weeks; the database allows up to 16. */
   number: number;
   topic: string;
   subtopics: string[];

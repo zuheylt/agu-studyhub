@@ -8,6 +8,7 @@ export const TYPE_LABELS: Record<MaterialType, string> = {
   "lab-explanation": "Lab explanation",
   oer: "OER",
   simulation: "Simulation",
+  other: "Other",
 };
 
 /** Type, source and licence/permission note of a material (FR-4). */

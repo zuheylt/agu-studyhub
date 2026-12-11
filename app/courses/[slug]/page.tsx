@@ -11,13 +11,13 @@ import { getCourse, getCourses, getDepartment } from "@/lib/data";
 import type { Course } from "@/lib/types";
 
 /** Every course is prerendered at build time; unknown slugs get the 404 page. */
-export function generateStaticParams() {
-  return getCourses().map((course) => ({ slug: course.slug }));
+export async function generateStaticParams() {
+  return (await getCourses()).map((course) => ({ slug: course.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getCourse(slug);
   if (!course) return { title: "Course not found · AGU StudyHub" };
   return {
     title: `${course.code} ${course.title} · AGU StudyHub`,
@@ -29,14 +29,15 @@ export async function generateMetadata(props: PageProps<"/courses/[slug]">): Pro
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getCourse(slug);
   if (!course) notFound();
+  const department = await getDepartment(course.departmentId);
 
   return (
     <>
       <Header showSearch />
       <main id="main" className="flex-1">
-        <CourseHeader course={course} />
+        <CourseHeader course={course} departmentName={department?.name ?? ""} />
 
         {course.weeks.length === 0 ? (
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -101,8 +102,7 @@ function WeekSkeleton() {
   );
 }
 
-function CourseHeader({ course }: { course: Course }) {
-  const department = getDepartment(course.departmentId);
+function CourseHeader({ course, departmentName }: { course: Course; departmentName: string }) {
   return (
     <div className="border-b border-stone-200 bg-surface-muted">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
@@ -116,7 +116,7 @@ function CourseHeader({ course }: { course: Course }) {
             <li aria-hidden="true">/</li>
             <li>
               <Link href="/#departments" className="hover:text-crimson-700 hover:underline">
-                {department?.name}
+                {departmentName}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -126,7 +126,7 @@ function CourseHeader({ course }: { course: Course }) {
           </ol>
         </nav>
         <p className="mt-4 text-sm font-semibold text-stone-700">
-          <span className="text-crimson-700">{course.code}</span> · {department?.name}
+          <span className="text-crimson-700">{course.code}</span> · {departmentName}
           {course.instructor && <> · {course.instructor}</>}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
