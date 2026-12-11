@@ -255,15 +255,17 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Sign-in emails for /admin: a code to type in, and a link (see app/auth/callback/route.ts).
-# A first sign-in sends the "confirmation" email, later ones the "magic_link" email.
-[auth.email.template.magic_link]
-subject = "Your AGU StudyHub sign-in code"
-content_path = "./supabase/templates/sign-in.html"
-
-[auth.email.template.confirmation]
-subject = "Your AGU StudyHub sign-in code"
-content_path = "./supabase/templates/sign-in.html"
+# Custom sign-in email (code + link that works on any device). The free plan
+# only allows custom templates with your own SMTP server ([auth.email.smtp]
+# above), so these stay off until one is set up. Until then Supabase sends its
+# default email, whose link must be opened in the same browser.
+# [auth.email.template.magic_link]
+# subject = "Your AGU StudyHub sign-in code"
+# content_path = "./supabase/templates/sign-in.html"
+#
+# [auth.email.template.confirmation]
+# subject = "Your AGU StudyHub sign-in code"
+# content_path = "./supabase/templates/sign-in.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
