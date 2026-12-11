@@ -13,6 +13,14 @@ export function bucketFor(visibility: VisibilityDb | "agu-only"): string {
   return visibility === "public" ? PUBLIC_BUCKET : PRIVATE_BUCKET;
 }
 
+/**
+ * Where a material's file is now: a deleted material ("Recently deleted")
+ * always has its file in the private bucket, whatever its visibility.
+ */
+export function currentBucket(m: { visibility: VisibilityDb; deleted_at?: string | null }): string {
+  return m.deleted_at ? PRIVATE_BUCKET : bucketFor(m.visibility);
+}
+
 /** Moves a file to the other bucket (Supabase cannot move across buckets). */
 export async function moveFile(db: UserClient, path: string, from: string, to: string) {
   if (from === to) return;

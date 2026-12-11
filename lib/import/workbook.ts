@@ -30,7 +30,7 @@ export async function readUploadedSheets(files: { name: string; bytes: Uint8Arra
         throw new Error(`${file.name} could not be read as an Excel workbook. Save it as .xlsx and try again.`);
       }
       for (const { sheet, data } of workbook) {
-        sheets.push({ name: `${sheet} sheet`, rows: data.map((row) => row.map(cellText)) });
+        sheets.push({ name: sheet, rows: data.map((row) => row.map(cellText)) });
       }
     } else if (lower.endsWith(".csv")) {
       const { text } = decodeCsvBytes(file.bytes);

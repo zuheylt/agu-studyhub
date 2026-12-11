@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { FormState } from "@/app/admin/actions";
 import { requireAdminAction } from "@/lib/admin/auth";
 import { insertImportedCourse } from "@/lib/admin/import-course";
-import { bucketFor, removeFile } from "@/lib/admin/storage";
+import { currentBucket, removeFile } from "@/lib/admin/storage";
 import { CONTENT_TAG } from "@/lib/data";
 import { findSheets, importSyllabus, normaliseCode, slugify } from "@/lib/import/syllabus";
 import { MAX_IMPORT_BYTES, readUploadedSheets } from "@/lib/import/workbook";
@@ -77,7 +77,7 @@ export async function deleteCourse(courseId: number, _prev: FormState, formData:
   const { db } = session;
   const { data: course } = await db
     .from("course")
-    .select("code, week(material(storage_path, visibility))")
+    .select("code, week(material(storage_path, visibility, deleted_at))")
     .eq("id", courseId)
     .single();
   if (!course) return { error: "This course does not exist any more." };
@@ -88,7 +88,7 @@ export async function deleteCourse(courseId: number, _prev: FormState, formData:
   const { error: dbError } = await db.from("course").delete().eq("id", courseId);
   if (dbError) return { error: `Could not delete: ${dbError.message}` };
   for (const m of course.week.flatMap((w) => w.material)) {
-    if (m.storage_path) await removeFile(db, m.storage_path, bucketFor(m.visibility));
+    if (m.storage_path) await removeFile(db, m.storage_path, currentBucket(m));
   }
   updateTag(CONTENT_TAG);
   redirect(`/admin?deleted=${encodeURIComponent(course.code)}`);
@@ -113,6 +113,7 @@ export async function moveMaterial(materialId: number, direction: "up" | "down")
     .select("id, position")
     .eq("week_id", material.week_id)
     .eq("section", material.section)
+    .is("deleted_at", null)
     .order("position")
     .order("id");
   if (error) throw new Error(error.message);

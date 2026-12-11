@@ -27,7 +27,7 @@ playwright-report/
 *.log
 
 # Course materials must never be committed (see README)
-materials/
+/materials/
 *.pptx
 *.ppt
 *.mp4

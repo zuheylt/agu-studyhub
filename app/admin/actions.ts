@@ -5,9 +5,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdminAction } from "@/lib/admin/auth";
-import { bucketFor, moveFile, removeFile } from "@/lib/admin/storage";
+import { bucketFor, currentBucket, moveFile, removeFile } from "@/lib/admin/storage";
+import { PRIVATE_BUCKET } from "@/lib/supabase/env";
 import { CONTENT_TAG } from "@/lib/data";
 import { normaliseCode, slugify } from "@/lib/import/syllabus";
+import type { VisibilityDb } from "@/lib/database.types";
 import { createUserClient } from "@/lib/supabase/server";
 
 /** What a form shows after a server action: an error, or a short confirmation. */
@@ -123,7 +125,6 @@ const CourseInput = z.object({
   description: z.string().trim().max(3000, "The description is too long (3000 characters at most)."),
   has_lab: z.boolean(),
   sharing_mode: z.enum(["full", "agu_only", "syllabus_only"]),
-  published: z.boolean(),
 });
 
 export async function updateCourse(
@@ -148,7 +149,6 @@ export async function updateCourse(
     description: formData.get("description") ?? "",
     has_lab: formData.get("has_lab") === "on",
     sharing_mode: formData.get("sharing_mode"),
-    published: formData.get("published") === "on",
   });
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
@@ -164,6 +164,15 @@ export async function updateCourse(
   updateTag(CONTENT_TAG);
   if (slug !== currentSlug) redirect(`/admin/courses/${slug}?renamed=1`);
   return { ok: "Course saved." };
+}
+
+/** The "Publish course" / "Take off the website" button at the top of a course. */
+export async function setPublished(courseId: number, slug: string, published: boolean) {
+  const { db } = await requireAdminAction();
+  const { error } = await db.from("course").update({ published }).eq("id", courseId);
+  if (error) throw new Error(`Could not change it: ${error.message}`);
+  updateTag(CONTENT_TAG);
+  redirect(`/admin/courses/${slug}?${published ? "published" : "unpublished"}=1`);
 }
 
 // ---------------------------------------------------------------------------
@@ -208,12 +217,12 @@ export async function deleteWeek(weekId: number, slug: string) {
   const session = await requireAdminAction();
   const { data: materials } = await session.db
     .from("material")
-    .select("storage_path, visibility")
+    .select("storage_path, visibility, deleted_at")
     .eq("week_id", weekId);
   const { error } = await session.db.from("week").delete().eq("id", weekId);
   if (error) throw new Error(`Could not delete the week: ${error.message}`);
   for (const m of materials ?? []) {
-    if (m.storage_path) await removeFile(session.db, m.storage_path, bucketFor(m.visibility));
+    if (m.storage_path) await removeFile(session.db, m.storage_path, currentBucket(m));
   }
   updateTag(CONTENT_TAG);
   redirect(`/admin/courses/${slug}`);
@@ -272,6 +281,7 @@ export async function saveMaterial(_prev: FormState, formData: FormData): Promis
     ? (await db.from("material").select("*, week(course_id)").eq("id", input.id).single()).data
     : null;
   if (input.id && !existing) return { error: "This material does not exist any more." };
+  if (existing?.deleted_at) return { error: "This material was deleted. Restore it on the course page first." };
   if (existing && (existing.week as unknown as { course_id: number }).course_id !== week.course_id) {
     return { error: "A material can only be moved to another week of the same course." };
   }
@@ -349,23 +359,65 @@ export async function saveMaterial(_prev: FormState, formData: FormData): Promis
   if (deleteOld && oldPath && oldPath !== storagePath) await removeFile(db, oldPath, oldBucket!);
 
   updateTag(CONTENT_TAG);
-  redirect(`/admin/courses/${course.slug}?week=${week.week_number}&saved=${savedId}#week-${week.week_number}`);
+  redirect(`/admin/courses/${course.slug}?saved=${savedId}#material-${savedId}`);
 }
 
-export async function deleteMaterial(materialId: number) {
-  const { db } = await requireAdminAction();
-  const { data: material } = await db
+type MaterialWithCourse = {
+  storage_path: string | null;
+  visibility: VisibilityDb;
+  deleted_at: string | null;
+  week: unknown;
+};
+
+async function materialWithCourse(db: Awaited<ReturnType<typeof requireAdminAction>>["db"], materialId: number) {
+  const { data } = await db
     .from("material")
-    .select("storage_path, visibility, week(week_number, course(slug))")
+    .select("storage_path, visibility, deleted_at, week(week_number, course(slug))")
     .eq("id", materialId)
     .single();
-  if (!material) redirect("/admin");
-  const week = material.week as unknown as { week_number: number; course: { slug: string } };
+  if (!data) redirect("/admin");
+  const m = data as MaterialWithCourse;
+  return { ...m, slug: (m.week as { course: { slug: string } }).course.slug };
+}
 
+/**
+ * "Delete" moves a material to Recently deleted (bottom of the course page):
+ * off the website at once, file moved to the private bucket, and the
+ * course page offers Undo. "Delete forever" (purgeMaterial) removes it.
+ */
+export async function deleteMaterial(materialId: number) {
+  const { db } = await requireAdminAction();
+  const m = await materialWithCourse(db, materialId);
+  if (!m.deleted_at) {
+    if (m.storage_path) await moveFile(db, m.storage_path, bucketFor(m.visibility), PRIVATE_BUCKET);
+    const { error } = await db.from("material").update({ deleted_at: new Date().toISOString() }).eq("id", materialId);
+    if (error) {
+      if (m.storage_path) await moveFile(db, m.storage_path, PRIVATE_BUCKET, bucketFor(m.visibility)).catch(() => {});
+      throw new Error(`Could not delete: ${error.message}`);
+    }
+    updateTag(CONTENT_TAG);
+  }
+  redirect(`/admin/courses/${m.slug}?removed=${materialId}`);
+}
+
+export async function restoreMaterial(materialId: number) {
+  const { db } = await requireAdminAction();
+  const m = await materialWithCourse(db, materialId);
+  if (m.deleted_at) {
+    if (m.storage_path) await moveFile(db, m.storage_path, PRIVATE_BUCKET, bucketFor(m.visibility));
+    const { error } = await db.from("material").update({ deleted_at: null }).eq("id", materialId);
+    if (error) throw new Error(`Could not restore: ${error.message}`);
+    updateTag(CONTENT_TAG);
+  }
+  redirect(`/admin/courses/${m.slug}?restored=${materialId}#material-${materialId}`);
+}
+
+export async function purgeMaterial(materialId: number) {
+  const { db } = await requireAdminAction();
+  const m = await materialWithCourse(db, materialId);
   const { error } = await db.from("material").delete().eq("id", materialId);
   if (error) throw new Error(`Could not delete: ${error.message}`);
-  if (material.storage_path) await removeFile(db, material.storage_path, bucketFor(material.visibility));
-
+  if (m.storage_path) await removeFile(db, m.storage_path, currentBucket(m));
   updateTag(CONTENT_TAG);
-  redirect(`/admin/courses/${week.course.slug}?week=${week.week_number}#week-${week.week_number}`);
+  redirect(`/admin/courses/${m.slug}#recently-deleted`);
 }

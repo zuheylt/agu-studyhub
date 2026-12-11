@@ -26,9 +26,14 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           {/* No prefetch from the admin panel: a prefetch rebuilds the public page,
               and one running while the admin saves can store the old version
               (dev-notes, Week 4 #17). */}
-          <Link href="/" prefetch={false} className="text-sm font-medium text-stone-700 hover:text-crimson-700">
-            View website →
-          </Link>
+          <nav aria-label="Admin" className="flex items-center gap-4 text-sm font-medium text-stone-700">
+            <Link href="/admin/help" className="hover:text-crimson-700">
+              Help
+            </Link>
+            <Link href="/" prefetch={false} className="hover:text-crimson-700">
+              View website →
+            </Link>
+          </nav>
         </div>
       </header>
       <main id="main" className="flex-1 bg-surface-muted">

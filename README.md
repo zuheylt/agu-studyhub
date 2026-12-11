@@ -72,15 +72,17 @@ Sign-in emails are sent from the team Gmail account through Gmail's SMTP server 
 insert into admin_user (email) values ('name@agu.edu.tr');
 ```
 
+The panel is written for team members who use it now and then: **Help** (top right, `/admin/help`) explains the common tasks step by step, and [docs/usability-test.md](docs/usability-test.md) is a 5-task test to run with a new team member.
+
 In the panel you can:
 
-- **add a course** by hand (**+ New course**) or **import courses from the team spreadsheet** (**Import from spreadsheet**, see below). New courses start unpublished;
-- edit a course's code, department, title, description, instructor, lab flag, sharing mode and whether it is published. The code is also the web address (`MATH 152` → `/courses/math-152`), so changing it breaks links to the old address;
-- **delete a course** with all its weeks, materials and uploaded files (type the course code to confirm). To hide it for now, untick Published instead;
+- **add a course** by hand (**+ New course**) or **import courses from the team spreadsheet** (**Import from spreadsheet**, see below). New courses start as **drafts**: the top of each course page says whether it is on the website, with a **Publish course** / **Take off the website** button;
+- edit a course's code, department, title, description, instructor, lab flag and what the instructor allowed us to share. The code is also the web address (`MATH 152` → `/courses/math-152`), so changing it breaks links to the old address;
+- **delete a course** with all its weeks, materials and uploaded files (under "Delete this course…" at the bottom; type the course code to confirm). To hide it for now, use Take off the website instead;
 - add, rename and delete **departments** (only empty ones can be deleted), including the other names the spreadsheet may use for them;
 - add, edit and delete weeks (topic, subtopics, learning objectives);
-- add a material to a week as a **link** (YouTube links become an embedded player), an **uploaded file** (PDF, slides…, up to 50 MB) or **coming soon**; choose who can see it: everyone, AGU students only (locked card) or hidden;
-- edit, move or delete materials, and change their order with the ↑ ↓ buttons. Deleting removes an uploaded file too.
+- add a material to a week (**+ Add material** on each week) as an **uploaded file** (PDF, slides…, up to 50 MB), a **link** (YouTube links become an embedded player) or **coming soon**; choose who can see it: everyone, AGU students only (locked card) or nobody (hidden). New materials start as "AGU students only" in an AGU-only course, and as hidden in a weekly-topics-only course;
+- edit, move or delete materials, and change their order with the ↑ ↓ buttons. **Delete** takes a material off the website at once but keeps it under **Recently deleted** at the bottom of the course page, with **Undo** / **Restore**; its file moves to the private bucket meanwhile. **Delete forever** removes it and its file.
 
 Every change is logged with who made it (see "Recent changes" on `/admin`). Before publishing a material, make sure it has a matching entry in the permission tracking sheet, and write that permission in the licence/permission note.
 
@@ -110,7 +112,7 @@ Course content comes from the shared workbook **AGU_StudyHub_Syllabus_Template.x
 
 ### In the admin panel (easiest)
 
-`/admin` → **Import from spreadsheet** → choose the `.xlsx` (or the Course Overview and Weekly Syllabus sheets saved as CSV) → **Check the file**. Nothing is saved yet: you see every course with its weeks and materials, its errors (which block it) and notes. Tick the courses to create and press **Create**. The file is checked again on the server before anything is saved. Courses that are already on the site are never changed; edit them in the panel, or delete one first to import it again. The workbook is only read, never stored.
+`/admin` → **Import from spreadsheet** → choose the `.xlsx` (or the Course Overview and Weekly Syllabus sheets saved as CSV) → **Check the file**. Nothing is saved yet: you see a summary ("1 course can be created, 1 needs fixing in the spreadsheet…"), then every course with its weeks and materials, its errors (which block it) and notes, each naming the spreadsheet tab and row. Tick the courses to create and press **Create**. The file is checked again on the server before anything is saved. Courses that are already on the site are never changed; edit them in the panel, or delete one first to import it again. The workbook is only read, never stored.
 
 ### With the command line
 
