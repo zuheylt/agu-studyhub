@@ -4,7 +4,7 @@ import { createCourse } from "@/app/admin/course-actions";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminBar, NotAdmin } from "@/components/admin/AdminBar";
 import { AdminLoading } from "@/components/admin/AdminLoading";
-import { hintClass, inputClass, labelClass } from "@/components/admin/ui";
+import { hintClass, inputClass, labelClass, SHARING_CHOICES } from "@/components/admin/ui";
 import { requireAdminPage } from "@/lib/admin/auth";
 
 export default function NewCoursePage() {
@@ -26,8 +26,8 @@ async function NewCourse() {
       <div>
         <h1 className="text-2xl font-bold text-stone-900">New course</h1>
         <p className="mt-1 text-sm text-stone-700">
-          The course is created <strong>unpublished</strong>: add its weeks and materials, then tick Published. Is it
-          in the team spreadsheet already?{" "}
+          The course starts as a <strong>draft</strong> (not on the website). Next you add its weeks and materials,
+          then press <strong>Publish course</strong>. Is it in the team spreadsheet already?{" "}
           <Link href="/admin/courses/import" className="font-semibold text-crimson-700 underline">
             Import it from the spreadsheet
           </Link>{" "}
@@ -82,21 +82,37 @@ async function NewCourse() {
                 Copy it from the official syllabus. Can be added later.
               </p>
             </div>
-            <div>
-              <label htmlFor="new-sharing" className={labelClass}>Sharing mode (instructor&apos;s permission)</label>
-              <select id="new-sharing" name="sharing_mode" defaultValue="syllabus_only" className={inputClass} aria-describedby="new-sharing-hint">
-                <option value="full">Instructor materials: everything approved can be public</option>
-                <option value="agu_only">AGU students only: the course&apos;s own files are restricted</option>
-                <option value="syllabus_only">Syllabus only: no materials are shown at all</option>
-              </select>
-              <p id="new-sharing-hint" className={hintClass}>
-                Syllabus only is the safe choice until the instructor&apos;s permission is recorded.
+            <fieldset className="sm:col-span-2">
+              <legend className={labelClass}>What did the instructor allow us to share?</legend>
+              <p className={hintClass}>
+                Check the permission tracking sheet. Not sure yet? Choose &quot;Weekly topics only&quot; and change it
+                later.
               </p>
-            </div>
+              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                {SHARING_CHOICES.map(([value, label, hint]) => (
+                  <label
+                    key={value}
+                    className="flex gap-2 rounded-md border border-stone-300 bg-white p-3 has-[:checked]:border-crimson-600 has-[:checked]:bg-crimson-50"
+                  >
+                    <input
+                      type="radio"
+                      name="sharing_mode"
+                      value={value}
+                      defaultChecked={value === "syllabus_only"}
+                      className="mt-1 accent-crimson-600"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-stone-900">{label}</span>
+                      <span className="block text-xs text-stone-600">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div className="flex items-center text-sm text-stone-800">
               <label className="flex items-center gap-2">
                 <input type="checkbox" name="has_lab" className="accent-crimson-600" />
-                Has a lab (shows the Lab content section)
+                This course has a lab (adds a &quot;Lab content&quot; section)
               </label>
             </div>
           </div>

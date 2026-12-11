@@ -42,7 +42,8 @@ export function DeleteCourseForm({
             , including {files} uploaded {files === 1 ? "file" : "files"}
           </>
         )}
-        . It cannot be undone. To hide the course for now instead, untick <strong>Published</strong> above.
+        . It cannot be undone. To hide the course for now instead, use <strong>Take off the website</strong> at the
+        top of this page.
       </p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div>
