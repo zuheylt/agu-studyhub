@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { AdminBar, NotAdmin } from "@/components/admin/AdminBar";
 import { AdminLoading } from "@/components/admin/AdminLoading";
 import { SharingBadge } from "@/components/SharingBadge";
+import { secondaryButton } from "@/components/admin/ui";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { fromDbEnum } from "@/lib/db-enums";
 
-export default function AdminHomePage() {
+export default function AdminHomePage(props: PageProps<"/admin">) {
   return (
     <Suspense fallback={<AdminLoading />}>
-      <AdminHome />
+      <AdminHome searchParams={props.searchParams} />
     </Suspense>
   );
 }
@@ -22,10 +23,11 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Istanbul",
 });
 
-async function AdminHome() {
+async function AdminHome({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const session = await requireAdminPage();
   if (session.status !== "admin") return <NotAdmin email={session.email} />;
   const { db } = session;
+  const { deleted } = await searchParams;
 
   const [courses, log] = await Promise.all([
     db
@@ -48,6 +50,22 @@ async function AdminHome() {
           Choose a course to edit its description, weekly topics and materials. Changes appear on the website
           immediately.
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/admin/courses/new" className={secondaryButton}>
+            + New course
+          </Link>
+          <Link href="/admin/courses/import" className={secondaryButton}>
+            Import from spreadsheet
+          </Link>
+          <Link href="/admin/departments" className={secondaryButton}>
+            Departments
+          </Link>
+        </div>
+        {typeof deleted === "string" && (
+          <p role="status" className="mt-3 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+            {deleted} was deleted.
+          </p>
+        )}
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {courses.data.map((c) => {
             const materials = c.week.flatMap((w) => w.material);
@@ -73,10 +91,6 @@ async function AdminHome() {
             );
           })}
         </ul>
-        <p className="mt-3 text-sm text-stone-600">
-          New courses are added from the spreadsheet: <code>npm run import:syllabus</code>, then{" "}
-          <code>npm run export:seed</code> and run <code>supabase/seed.sql</code> (see the README).
-        </p>
       </section>
 
       <section aria-labelledby="log-heading">
@@ -84,7 +98,13 @@ async function AdminHome() {
           Recent changes
         </h2>
         {log.data && log.data.length > 0 ? (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-stone-200 bg-white">
+          <div
+            // Scrolls sideways on phones; focusable so keyboard users can scroll it too.
+            tabIndex={0}
+            role="region"
+            aria-labelledby="log-heading"
+            className="mt-3 overflow-x-auto rounded-lg border border-stone-200 bg-white"
+          >
             <table className="w-full text-left text-sm">
               <thead className="border-b border-stone-200 bg-stone-50 text-stone-700">
                 <tr>

@@ -119,11 +119,21 @@ trigger. It records who made the change, when, and the row before and after.
 ## Rendering and caching
 
 - **Data layer.** `lib/data.ts` loads all content in one cached function
-  (`"use cache"`, `cacheTag("content")`, `cacheLife("hours")`). It reads with
-  the anonymous client, so the cached result is the same for every visitor.
+  (`"use cache"`, `cacheTag("content")`, `cacheLife("minutes")`). It reads
+  with the anonymous client, so the cached result is the same for every
+  visitor.
   - Every admin action calls `updateTag("content")`, so the next page view
     shows the change.
-  - Changes made directly in the Supabase dashboard appear within an hour.
+  - Changes made directly in the Supabase dashboard appear within about a
+    minute.
+  - The 1-minute refresh is also a safety net: a page rebuild that read the
+    data just before a change but was saved just after it is kept as fresh by
+    Next.js. Links from the admin panel to the website do not prefetch, so the
+    admin's own clicks do not start such rebuilds (dev-notes, Week 4 #17).
+- **Importer.** `lib/import/syllabus.ts` turns spreadsheet sheets (from an
+  uploaded `.xlsx`/`.csv` in the panel, or CSV files on disk for
+  `npm run import:syllabus`) into `Course` objects with the same checks in
+  both places.
 - **Course pages.** Prerendered at build time (`generateStaticParams`), with
   the course body inside a `<Suspense>` boundary. Next.js can then prerender
   them again after an admin edit (see dev-notes, "Moving to Supabase").

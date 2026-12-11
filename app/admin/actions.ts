@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireAdminAction } from "@/lib/admin/auth";
 import { bucketFor, moveFile, removeFile } from "@/lib/admin/storage";
 import { CONTENT_TAG } from "@/lib/data";
+import { normaliseCode, slugify } from "@/lib/import/syllabus";
 import { createUserClient } from "@/lib/supabase/server";
 
 /** What a form shows after a server action: an error, or a short confirmation. */
@@ -125,9 +126,22 @@ const CourseInput = z.object({
   published: z.boolean(),
 });
 
-export async function updateCourse(courseId: number, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function updateCourse(
+  courseId: number,
+  currentSlug: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const { session, error } = await adminOrError();
   if (!session) return { error };
+  // The code decides the web address: "MATH 152" → /courses/math-152.
+  const code = normaliseCode(String(formData.get("code") ?? ""));
+  if (!/^[A-Z]{2,5} \d{3}[A-Z]?$/.test(code)) {
+    return { error: "Enter a course code like PHYS 101 (letters, a space, three digits)." };
+  }
+  const slug = slugify(code);
+  const departmentId = Number(formData.get("department_id"));
+  if (!Number.isInteger(departmentId) || departmentId <= 0) return { error: "Choose a department." };
   const parsed = CourseInput.safeParse({
     title: formData.get("title"),
     instructor: formData.get("instructor") ?? "",
@@ -138,9 +152,17 @@ export async function updateCourse(courseId: number, _prev: FormState, formData:
   });
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
-  const { error: dbError } = await session.db.from("course").update(parsed.data).eq("id", courseId);
-  if (dbError) return { error: `Could not save: ${dbError.message}` };
+  const { error: dbError } = await session.db
+    .from("course")
+    .update({ ...parsed.data, code, slug, department_id: departmentId })
+    .eq("id", courseId);
+  if (dbError) {
+    return {
+      error: dbError.code === "23505" ? `Another course already has the code ${code}.` : `Could not save: ${dbError.message}`,
+    };
+  }
   updateTag(CONTENT_TAG);
+  if (slug !== currentSlug) redirect(`/admin/courses/${slug}?renamed=1`);
   return { ok: "Course saved." };
 }
 

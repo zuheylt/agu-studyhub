@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { addWeek, deleteMaterial, deleteWeek, saveWeek, updateCourse } from "@/app/admin/actions";
+import { deleteCourse, moveMaterial } from "@/app/admin/course-actions";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminBar, NotAdmin } from "@/components/admin/AdminBar";
 import { AdminLoading } from "@/components/admin/AdminLoading";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { DeleteCourseForm } from "@/components/admin/DeleteCourseForm";
 import { hintClass, inputClass, labelClass, secondaryButton } from "@/components/admin/ui";
 import { TYPE_LABELS } from "@/components/MaterialMeta";
 import { requireAdminPage } from "@/lib/admin/auth";
@@ -22,6 +24,8 @@ export default function AdminCoursePage(props: PageProps<"/admin/courses/[slug]"
 }
 
 const SECTION_LABELS = { instructor: "Instructor materials", lab: "Lab content", oer: "External OER resources" };
+/** The order the website shows the sections in. */
+const SECTION_ORDER = { instructor: 0, lab: 1, oer: 2 };
 
 async function AdminCourse({
   params,
@@ -35,20 +39,25 @@ async function AdminCourse({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const openWeek = Number(query.week);
   const savedId = Number(query.saved);
+  const movedId = Number(query.moved);
 
-  const { data: course, error } = await session.db
-    .from("course")
-    .select(
-      "id, code, slug, title, instructor, description, has_lab, sharing_mode, published, department(name), week(id, week_number, topic, subtopics, learning_objectives, material(id, title, type, section, url, storage_path, source, licence_note, visibility, position))",
-    )
-    .eq("slug", slug)
-    .maybeSingle();
+  const [{ data: course, error }, { data: departments }] = await Promise.all([
+    session.db
+      .from("course")
+      .select(
+        "id, code, slug, title, instructor, description, has_lab, sharing_mode, published, department_id, department(name), week(id, week_number, topic, subtopics, learning_objectives, material(id, title, type, section, url, storage_path, source, licence_note, visibility, position))",
+      )
+      .eq("slug", slug)
+      .maybeSingle(),
+    session.db.from("department").select("id, name").order("name"),
+  ]);
   if (error) throw new Error(error.message);
   if (!course) notFound();
 
   const weeks = [...course.week].sort((a, b) => a.week_number - b.week_number);
   const department = course.department as unknown as { name: string } | null;
   const nextWeek = Math.min(16, (weeks.at(-1)?.week_number ?? 0) + 1);
+  const allMaterials = weeks.flatMap((w) => w.material);
 
   return (
     <div className="space-y-8">
@@ -61,17 +70,61 @@ async function AdminCourse({
           </p>
           <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">{course.title}</h1>
         </div>
-        <Link href={`/courses/${course.slug}`} className={secondaryButton}>
+        <Link href={`/courses/${course.slug}`} prefetch={false} className={secondaryButton}>
           View on website
         </Link>
       </div>
+
+      {query.created === "1" && (
+        <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          <strong>Course created.</strong>{" "}
+          {course.published
+            ? "It is already on the website."
+            : "It is not on the website yet: check the weeks and materials, then tick Published in the course settings."}
+        </p>
+      )}
+      {query.renamed === "1" && (
+        <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          <strong>Course saved.</strong> Its web address is now <code>/courses/{course.slug}</code>; links to the old
+          address no longer work.
+        </p>
+      )}
 
       <section aria-labelledby="settings-heading" className="rounded-lg border border-stone-200 bg-white p-5">
         <h2 id="settings-heading" className="text-lg font-bold text-stone-900">
           Course settings
         </h2>
-        <ActionForm action={updateCourse.bind(null, course.id)} submitLabel="Save course" className="mt-4">
+        <ActionForm action={updateCourse.bind(null, course.id, course.slug)} submitLabel="Save course" className="mt-4">
           <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="course-code" className={labelClass}>Course code</label>
+              <input
+                id="course-code"
+                name="code"
+                required
+                defaultValue={course.code}
+                className={inputClass}
+                aria-describedby="code-hint"
+              />
+              <p id="code-hint" className={hintClass}>
+                Also the web address (/courses/{course.slug}). Changing it breaks links to the old address.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="course-department" className={labelClass}>Department</label>
+              <select
+                id="course-department"
+                name="department_id"
+                defaultValue={course.department_id}
+                className={inputClass}
+              >
+                {(departments ?? []).map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
               <label htmlFor="course-title" className={labelClass}>Title</label>
               <input id="course-title" name="title" required defaultValue={course.title} className={inputClass} />
@@ -128,7 +181,9 @@ async function AdminCourse({
         )}
         <div className="mt-3 space-y-3">
           {weeks.map((week) => {
-            const materials = [...week.material].sort((a, b) => a.position - b.position || a.id - b.id);
+            const materials = [...week.material].sort(
+              (a, b) => SECTION_ORDER[a.section] - SECTION_ORDER[b.section] || a.position - b.position || a.id - b.id,
+            );
             return (
               <details
                 key={week.id}
@@ -154,8 +209,15 @@ async function AdminCourse({
                     <p className="text-sm text-stone-700">No materials in this week yet.</p>
                   ) : (
                     <ul className="divide-y divide-stone-100 rounded-md border border-stone-200">
-                      {materials.map((m) => (
-                        <MaterialRowItem key={m.id} material={m} highlighted={m.id === savedId} />
+                      {materials.map((m, i) => (
+                        <MaterialRowItem
+                          key={m.id}
+                          material={m}
+                          highlighted={m.id === savedId}
+                          moved={m.id === movedId}
+                          canMoveUp={materials[i - 1]?.section === m.section}
+                          canMoveDown={materials[i + 1]?.section === m.section}
+                        />
                       ))}
                     </ul>
                   )}
@@ -239,6 +301,19 @@ async function AdminCourse({
           </ActionForm>
         </div>
       </section>
+
+      <section aria-labelledby="delete-heading" className="rounded-lg border border-crimson-200 bg-white p-5">
+        <h2 id="delete-heading" className="text-lg font-bold text-crimson-800">
+          Delete this course
+        </h2>
+        <DeleteCourseForm
+          action={deleteCourse.bind(null, course.id)}
+          code={course.code}
+          weeks={weeks.length}
+          materials={allMaterials.length}
+          files={allMaterials.filter((m) => m.storage_path).length}
+        />
+      </section>
     </div>
   );
 }
@@ -252,10 +327,17 @@ const VISIBILITY_STYLES: Record<VisibilityDb, [string, string]> = {
 function MaterialRowItem({
   material: m,
   highlighted,
+  moved,
+  canMoveUp,
+  canMoveDown,
 }: {
   material: Pick<MaterialRow, "id" | "title" | "type" | "section" | "url" | "storage_path" | "source" | "visibility">;
   highlighted: boolean;
+  moved: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
 }) {
+  const small = secondaryButton.replace("px-4 py-2", "px-3 py-1.5");
   const [visibilityLabel, visibilityClass] = VISIBILITY_STYLES[m.visibility];
   const where = m.url
     ? `Link: ${new URL(m.url).hostname.replace(/^www\./, "")}`
@@ -263,7 +345,10 @@ function MaterialRowItem({
       ? `File: ${fileNameOf(m.storage_path)}`
       : "Coming soon (no link yet)";
   return (
-    <li className={`flex flex-wrap items-center justify-between gap-3 px-3 py-3 ${highlighted ? "bg-emerald-50" : ""}`}>
+    <li
+      id={`material-${m.id}`}
+      className={`flex scroll-mt-4 flex-wrap items-center justify-between gap-3 px-3 py-3 ${highlighted || moved ? "bg-emerald-50" : ""}`}
+    >
       <div className="min-w-0">
         <p className="font-medium text-stone-900">
           {m.title}
@@ -283,7 +368,31 @@ function MaterialRowItem({
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <Link href={`/admin/materials/${m.id}`} className={secondaryButton.replace("px-4 py-2", "px-3 py-1.5")}>
+        <div className="flex gap-1" role="group" aria-label={`Order of “${m.title}”`}>
+          <form action={moveMaterial.bind(null, m.id, "up")}>
+            <button
+              type="submit"
+              disabled={!canMoveUp}
+              aria-label={`Move “${m.title}” up`}
+              title="Move up"
+              className={`${small} px-2 disabled:cursor-not-allowed disabled:opacity-40`}
+            >
+              <span aria-hidden="true">↑</span>
+            </button>
+          </form>
+          <form action={moveMaterial.bind(null, m.id, "down")}>
+            <button
+              type="submit"
+              disabled={!canMoveDown}
+              aria-label={`Move “${m.title}” down`}
+              title="Move down"
+              className={`${small} px-2 disabled:cursor-not-allowed disabled:opacity-40`}
+            >
+              <span aria-hidden="true">↓</span>
+            </button>
+          </form>
+        </div>
+        <Link href={`/admin/materials/${m.id}`} className={small}>
           Edit
         </Link>
         <form action={deleteMaterial.bind(null, m.id)}>
