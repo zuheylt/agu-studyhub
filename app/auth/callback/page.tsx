@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { confirmSignIn } from "@/app/admin/actions";
+import { confirmSignIn } from "@/app/auth/actions";
 import { primaryButton } from "@/components/admin/ui";
 
 export const metadata: Metadata = {
@@ -46,7 +46,7 @@ async function SignInButton({ searchParams }: { searchParams: PageProps<"/auth/c
       <>
         <h1 className="text-xl font-bold text-stone-900">This sign-in link is incomplete</h1>
         <p className="mt-2 text-stone-700">Request a new sign-in email.</p>
-        <Link href="/admin/login" className={`${primaryButton} mt-5`}>
+        <Link href="/signin" className={`${primaryButton} mt-5`}>
           Go to sign-in
         </Link>
       </>
@@ -55,7 +55,7 @@ async function SignInButton({ searchParams }: { searchParams: PageProps<"/auth/c
 
   return (
     <form action={confirmSignIn}>
-      <h1 className="text-xl font-bold text-stone-900">Sign in to AGU StudyHub admin</h1>
+      <h1 className="text-xl font-bold text-stone-900">Sign in to AGU StudyHub</h1>
       <p className="mt-2 text-stone-700">Press the button to finish signing in.</p>
       <input type="hidden" name="token_hash" value={tokenHash} />
       <input type="hidden" name="type" value={type} />

@@ -89,11 +89,11 @@ key, so the database itself must refuse what a visitor may not see.
 | Published courses, weeks | read | read | read, write |
 | `syllabus-only` course (BENG 427) | topics only, no materials | same | everything |
 | `public` material | shown | shown | read, write |
-| `agu-only` material | locked card: the view `public_material` returns it **without link or file** | shown (to do) | read, write |
+| `agu-only` material | locked card: the view `public_material` returns it **without link or file** | opens through `/materials/<id>` | read, write |
 | `hidden` material | not returned | not returned | read, write |
 | Deleted material (`deleted_at` set, "Recently deleted") | not returned; its file is in `materials-private` | not returned | read, restore, delete forever |
 | Files in bucket `materials` (public materials) | can open | can open | upload, delete |
-| Files in bucket `materials-private` (AGU-only, hidden) | no | signed link (to do) | upload, delete |
+| Files in bucket `materials-private` (AGU-only, hidden) | no | signed link (5 min) for AGU-only files only | upload, delete |
 | `change_log`, `admin_user` | no | no | read |
 
 `lib/visibility.ts` applies the same rules when rendering.
@@ -147,9 +147,16 @@ trigger. It records who made the change, when, and the row before and after.
   - It checks `/courses/<slug>` against the database and returns a real 404
     for unknown courses. If the database cannot be reached, it lets the page
     decide.
-  - For `/admin` it refreshes the sign-in cookies and sends signed-out
-    visitors to the login page. Pages and server actions still check the
-    session and admin rights themselves.
+  - For `/admin`, `/signin` and `/materials/<id>` it refreshes the sign-in
+    cookies (server components cannot save a refreshed session). On `/admin`
+    it also sends signed-out visitors to the login page. Pages and server
+    actions still check the session and admin rights themselves.
+- **Student sign-in (FR-5).** Course pages stay cached and identical for
+  everyone, so they cannot depend on who is signed in. A locked card's
+  **Open** button links to `/materials/<id>` (a route handler, never cached),
+  which checks the sign-in and forwards to the link or to a 5-minute signed
+  link to the private file. Which label the button shows ("Sign in to open" or
+  "Open") and the header's sign-in state are filled in by the browser.
 - **Client components** receive only codes, titles and week topics, never
   material links.
 - **`/auth/callback`**, where the link in the sign-in email leads, does not

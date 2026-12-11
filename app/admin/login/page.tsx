@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LoginForm } from "./LoginForm";
+import { SignInForm } from "@/components/SignInForm";
 
 export default async function LoginPage(props: PageProps<"/admin/login">) {
   return (
@@ -11,7 +11,7 @@ export default async function LoginPage(props: PageProps<"/admin/login">) {
       <Suspense>
         <LinkError searchParams={props.searchParams} />
       </Suspense>
-      <LoginForm />
+      <SignInForm audience="admin" next="/admin" />
     </div>
   );
 }

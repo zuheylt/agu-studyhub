@@ -26,7 +26,7 @@ const VISIBILITY: [VisibilityDb, string, string][] = [
   [
     "agu_only",
     "AGU students only",
-    "Visitors see the title with a lock; only AGU students will be able to open it.",
+    "Visitors see the title with a lock; students open it after signing in with their @agu.edu.tr email.",
   ],
   ["hidden", "Nobody (hidden)", "Not on the website: a draft, or the instructor withdrew permission."],
 ];

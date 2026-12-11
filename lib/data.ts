@@ -4,7 +4,8 @@
  * The content lives in Supabase (supabase/migrations/). Everything is read as
  * an anonymous visitor, so row-level security applies: hidden materials and
  * syllabus-only courses return no materials, and AGU-only materials come
- * without their link. The result is cached for all visitors and refreshed
+ * without their link (students open them through /materials/[id], which
+ * checks their sign-in). The result is cached for all visitors and refreshed
  * immediately when someone saves a change in /admin (updateTag("content")),
  * or at the latest after an hour for changes made directly in Supabase.
  *
@@ -44,7 +45,7 @@ async function loadContent(): Promise<Content> {
       .eq("published", true),
     db
       .from("public_material")
-      .select("id, week_id, title, type, section, url, storage_path, source, licence_note, visibility, position")
+      .select("id, week_id, title, type, section, url, storage_path, source, licence_note, visibility, position, available")
       .order("position")
       .order("id"),
   ]);
@@ -63,6 +64,7 @@ async function loadContent(): Promise<Content> {
       source: m.source,
       license: m.licence_note,
       visibility: fromDbEnum(m.visibility),
+      available: m.available,
     };
     if (!material.url) delete material.url;
     byWeek.set(m.week_id, [...(byWeek.get(m.week_id) ?? []), material]);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/app/admin/actions";
+import { signOut } from "@/app/auth/actions";
 import { secondaryButton } from "./ui";
 
 /** Breadcrumb, signed-in address and sign-out button at the top of every admin page. */

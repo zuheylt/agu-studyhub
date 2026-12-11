@@ -49,6 +49,11 @@ export interface Material {
   /** Licence or instructor permission note (FR-4). */
   license: string;
   visibility: Visibility;
+  /**
+   * AGU-only materials come without url. This says whether there is a link or
+   * file behind the lock (false: "coming soon").
+   */
+  available?: boolean;
 }
 
 export interface Week {
