@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "../database.types";
 import { assertSupabaseEnv, SUPABASE_KEY, SUPABASE_URL } from "./env";
 
@@ -22,6 +23,9 @@ export function createPublicClient() {
  */
 export async function createUserClient() {
   assertSupabaseEnv();
+  // Only for a real request: the auth client reads the clock, which Next.js
+  // does not allow while it prerenders or prefetches a page.
+  await connection();
   const cookieStore = await cookies();
   return createServerClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
