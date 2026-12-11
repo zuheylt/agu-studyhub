@@ -361,7 +361,7 @@ function readCourses(sheet: Sheet, departments: Department[], departmentSource: 
 
   const courses = new Map<string, CourseInfo>();
   for (const row of table.rows) {
-    const where = `${table.name} line ${row.line}`;
+    const where = `${table.name}, row ${row.line}`;
     const code = normaliseCode(row.get("code"));
     if (!/^[A-Z]{2,5} \d{3}[A-Z]?$/.test(code)) {
       problems.error(where, `"${row.get("code")}" is not a course code like PHYS 101`);
@@ -451,7 +451,7 @@ function readWeeks(
   let placeholders = 0;
 
   for (const row of table.rows) {
-    const where = `${table.name} line ${row.line}`;
+    const where = `${table.name}, row ${row.line}`;
     const rawCourse = clean(row.get("course"));
     if (!rawCourse || PLACEHOLDER_COURSE.test(rawCourse)) {
       placeholders++;
@@ -563,7 +563,7 @@ function generateMaterials(
 ): Material[] {
   if (info.sharingMode === "syllabus-only") return [];
   const { week } = entry;
-  const where = `${sheetName} line ${entry.line}`;
+  const where = `${sheetName}, row ${entry.line}`;
   const materials: Material[] = [];
   const instructor = info.instructor || "the course instructor";
   const teachingWeek = !NON_TEACHING.test(entry.format) && !NON_TEACHING.test(week.topic);
@@ -658,7 +658,7 @@ function readResources(
   const table = readTable(sheet, RESOURCE_COLUMNS);
   let added = 0;
   for (const row of table.rows) {
-    const where = `${table.name} line ${row.line}`;
+    const where = `${table.name}, row ${row.line}`;
     const code = normaliseCode(row.get("course"));
     if (!selected.has(code)) continue;
     const p = problems.get(code)!;

@@ -144,8 +144,8 @@ export function ImportForm() {
           className="mt-1 block w-full text-sm text-stone-800 file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-stone-800 hover:file:border-crimson-600"
         />
         <p id="import-files-hint" className={hintClass}>
-          AGU_StudyHub_Syllabus_Template.xlsx, or its Course Overview and Weekly Syllabus sheets saved as CSV (choose
-          both files, plus Resource Inventory if you have it). Other sheets are ignored.
+          The .xlsx workbook. (CSV also works: save the Course Overview and Weekly Syllabus tabs as CSV and choose both
+          files.)
         </p>
         <button type="button" onClick={check} disabled={pending} className={`${primaryButton} mt-4`}>
           {pending && !preview ? "Checking…" : "Check the file"}
@@ -191,8 +191,11 @@ function PreviewList({
           What the file contains
         </h2>
         <p className="mt-1 text-sm text-stone-700">
+          {summary(courses)} Nothing is saved yet.
+        </p>
+        <p className="mt-1 text-xs text-stone-600">
           Read from: {preview.sheets?.join(", ")}.
-          {preview.placeholders ? ` Skipped ${preview.placeholders} empty template rows.` : ""} Nothing is saved yet.
+          {preview.placeholders ? ` Skipped ${preview.placeholders} empty template rows.` : ""}
         </p>
       </div>
 
@@ -237,14 +240,14 @@ function PreviewList({
                       </p>
                       {c.existing && (
                         <p className="mt-1 text-sm font-medium text-stone-800">
-                          Already on the site, so it is skipped.{" "}
+                          Already on the website, so it is skipped.{" "}
                           <Link href={`/admin/courses/${c.existing}`} className="text-crimson-700 underline">
                             Edit {c.code}
                           </Link>
                           , or delete it there first to import it again.
                         </p>
                       )}
-                      {(c.errors.length > 0 || c.warnings.length > 0) && (
+                      {!c.existing && (c.errors.length > 0 || c.warnings.length > 0) && (
                         <ProblemList errors={c.errors} warnings={c.warnings} creatable={ok} />
                       )}
                     </div>
@@ -267,7 +270,9 @@ function PreviewList({
             />
             Publish them on the website straight away
           </label>
-          <p className={hintClass}>Leave this off to check each course in the panel first, then tick Published there.</p>
+          <p className={hintClass}>
+            Leave this off to check each course first; then press Publish course on its page.
+          </p>
           <button
             type="button"
             disabled={pending || chosen.size === 0}
@@ -297,8 +302,8 @@ function ProblemList({
       {errors.length > 0 && (
         <div className="rounded-md bg-crimson-50 p-3 text-crimson-900 ring-1 ring-crimson-200">
           <p className="font-semibold">
-            {errors.length} {errors.length === 1 ? "error" : "errors"}: fix {errors.length === 1 ? "it" : "them"} in the
-            spreadsheet, then check the file again.
+            Cannot be created yet. Fix {errors.length === 1 ? "this" : "these"} in the spreadsheet, save it, and check
+            the file again:
           </p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {errors.map((e) => (
@@ -322,4 +327,17 @@ function ProblemList({
       )}
     </div>
   );
+}
+
+/** "2 courses can be created, 1 needs fixing in the spreadsheet, 5 are already on the website." */
+function summary(courses: ImportPreviewCourse[]): string {
+  const ready = courses.filter(canCreate).length;
+  const broken = courses.filter((c) => !c.existing && c.errors.length > 0).length;
+  const existing = courses.filter((c) => c.existing).length;
+  const parts = [
+    `${ready} ${ready === 1 ? "course can" : "courses can"} be created`,
+    broken ? `${broken} ${broken === 1 ? "needs" : "need"} fixing in the spreadsheet` : "",
+    existing ? `${existing} ${existing === 1 ? "is" : "are"} already on the website` : "",
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
 }
