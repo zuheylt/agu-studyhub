@@ -91,6 +91,7 @@ key, so the database itself must refuse what a visitor may not see.
 | `public` material | shown | shown | read, write |
 | `agu-only` material | locked card: the view `public_material` returns it **without link or file** | shown (to do) | read, write |
 | `hidden` material | not returned | not returned | read, write |
+| Deleted material (`deleted_at` set, "Recently deleted") | not returned; its file is in `materials-private` | not returned | read, restore, delete forever |
 | Files in bucket `materials` (public materials) | can open | can open | upload, delete |
 | Files in bucket `materials-private` (AGU-only, hidden) | no | signed link (to do) | upload, delete |
 | `change_log`, `admin_user` | no | no | read |
