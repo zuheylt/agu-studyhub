@@ -112,7 +112,10 @@ export type Database = {
     };
     Views: {
       public_material: {
-        Row: Omit<MaterialRow, "created_at" | "updated_at">;
+        Row: Omit<MaterialRow, "created_at" | "updated_at" | "deleted_at"> & {
+          /** Has a link or file (the link itself is withheld for AGU-only rows). */
+          available: boolean;
+        };
         Relationships: [];
       };
     };
