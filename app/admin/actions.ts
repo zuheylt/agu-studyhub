@@ -50,9 +50,30 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
   const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
   if (error) {
-    return { step: "code", email, error: "That code is wrong or has expired. Check the email or request a new code." };
+    return { step: "code", email, error: "That code is wrong or has expired. Each code works once (also not after the link in the same email was used). Reload this page to request a new one." };
   }
   redirect("/admin");
+}
+
+/**
+ * The button on /auth/callback (the page the email link opens). The one-time
+ * token is only used here, never when the page is merely opened, so mail
+ * scanners that open links cannot use it up. See app/auth/callback/page.tsx.
+ */
+export async function confirmSignIn(formData: FormData) {
+  const tokenHash = String(formData.get("token_hash") ?? "");
+  const type = String(formData.get("type") ?? "");
+  const code = String(formData.get("code") ?? "");
+  const db = await createUserClient();
+
+  let ok = false;
+  if (tokenHash && (type === "email" || type === "magiclink" || type === "signup")) {
+    ok = !(await db.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+  } else if (code) {
+    // Supabase's default email: a PKCE code, only valid in the browser that asked for it.
+    ok = !(await db.auth.exchangeCodeForSession(code)).error;
+  }
+  redirect(ok ? "/admin" : "/admin/login?error=link");
 }
 
 export async function signOut() {
