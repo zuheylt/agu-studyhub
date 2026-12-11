@@ -2,6 +2,8 @@
 
 An MIT OpenCourseWare-style platform that gives Abdullah Gül University students one place to find instructor-approved course materials, syllabi and open educational resources (OER), organised course by course and week by week.
 
+Live: **https://agu-studyhub.vercel.app** (admin panel: `/admin`)
+
 Class project, **Group 8**:
 
 | Member | Discipline | Role |
@@ -165,8 +167,10 @@ Instructors set different conditions for sharing. **Never commit course files (s
 
 ## Deploying
 
-1. Import the GitHub repository in Vercel.
+The site runs at https://agu-studyhub.vercel.app. To set up a new deployment:
+
+1. Import the GitHub repository in Vercel. `vercel.json` runs the server functions in Frankfurt (`fra1`), close to Turkey.
 2. Under Settings → Environment Variables add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same values as `.env.local`). Without them the build stops with a message saying so.
-3. Add `https://<your-app>.vercel.app/auth/callback` to `additional_redirect_urls` in `supabase/config.toml`, set `site_url` to `https://<your-app>.vercel.app`, and run `npx supabase config push`. Otherwise the link in the sign-in email points to localhost (the code still works).
+3. If the address changes, update `site_url` and `additional_redirect_urls` in `supabase/config.toml` and run `npx supabase config push`. Otherwise the link in the sign-in email does not work (the code still does).
 
 Every push to `main` deploys.

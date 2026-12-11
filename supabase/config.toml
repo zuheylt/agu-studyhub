@@ -159,13 +159,16 @@ enabled = false
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
-site_url = "http://localhost:3000"
+site_url = "https://agu-studyhub.vercel.app"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 # Exact addresses only (no wildcards): the sign-in link carries a one-time token.
-# Add the Vercel address here once the site is deployed, then: npx supabase config push
-additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+# After changing this list: npx supabase config diff, then npx supabase config push
+additional_redirect_urls = [
+  "https://agu-studyhub.vercel.app/auth/callback",
+  "http://localhost:3000/auth/callback",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
