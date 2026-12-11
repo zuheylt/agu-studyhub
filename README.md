@@ -14,7 +14,8 @@ Class project, **Group 8**:
 ## Status
 
 - Week 2: requirements defined, stack proposed.
-- **Week 3: first working version (MVP).** Homepage with course search and department categories; course pages with 14-week navigation, instructor materials, lab content and OER sections; content imported from the team spreadsheet. See [docs/requirements.md](docs/requirements.md#e-implementation-status-week-3-mvp) for which requirements are done.
+- Week 3: first working version (MVP). Homepage with course search and department categories; course pages with 14-week navigation, instructor materials, lab content and OER sections; content imported from the team spreadsheet.
+- **Week 4: content in Supabase, admin panel.** Team members sign in at `/admin` and add, edit, hide or delete materials (links or uploaded files) and weekly topics; changes appear on the website immediately. See [docs/requirements.md](docs/requirements.md#e-implementation-status-week-4-supabase-and-admin-panel) for which requirements are done.
 
 | Course | Sharing mode | Content in this version |
 |---|---|---|
@@ -25,16 +26,16 @@ Class project, **Group 8**:
 
 ## Stack
 
-| Layer | This version (MVP) | Next version |
+| Layer | Now | Next |
 |---|---|---|
 | Frontend | Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 | same |
-| Content | Typed JSON files in `data/`, validated with zod | Supabase (PostgreSQL), see `supabase/schema.sql` |
-| Auth | none: AGU-only materials are shown as locked cards | Supabase Auth, limited to `@agu.edu.tr` |
-| Files | none stored: videos and resources are linked or embedded from their original location | Supabase Storage, public + private bucket |
+| Content | Supabase (PostgreSQL), schema in `supabase/migrations/` | same |
+| Auth | Supabase Auth, email code, for admins only; AGU-only materials are locked cards for everyone else | student sign-in limited to `@agu.edu.tr` |
+| Files | Supabase Storage: public bucket + private bucket (AGU-only, hidden); videos stay on YouTube | signed links for students |
 | Hosting | Vercel (free tier) | same |
-| Development | Claude Code, Git and GitHub | same |
+| Development | Claude Code, Git and GitHub, Supabase CLI | same |
 
-Why JSON first, and how it maps onto the database: [docs/architecture.md](docs/architecture.md).
+How it fits together, and who can see what: [docs/architecture.md](docs/architecture.md).
 
 ## Run it locally
 
@@ -42,8 +43,11 @@ Requires Node.js 20.9 or newer.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+cp .env.example .env.local   # then fill in the two Supabase values
+npm run dev                  # http://localhost:3000
 ```
+
+The two values are in the Supabase dashboard under Project Settings → API Keys: the project URL and the **publishable** key. Both are public. Never put the secret key in `.env.local` or anywhere in this repository; the app does not need it.
 
 Other commands:
 
@@ -52,8 +56,46 @@ npm run build        # production build (also validates every course JSON file)
 npm run start        # serve the production build
 npm run lint         # ESLint
 npm run import:syllabus   # rebuild data/courses/*.json from data/raw/*.csv (see below)
+npm run export:seed       # data/courses/*.json -> supabase/seed.sql
 npm run check:a11y   # accessibility check, needs `npm run start` running (BASE_URL=http://localhost:3000)
 ```
+
+## Admin panel
+
+Go to `/admin` and sign in with your email address: you get an 8-digit code by email (or click the link in it). Only addresses on the admin list can change anything. To add someone, run this in Supabase → SQL Editor (the list is not in this repository because it is public):
+
+```sql
+insert into admin_user (email) values ('name@agu.edu.tr');
+```
+
+In the panel you can:
+
+- edit a course's description, instructor, lab flag, sharing mode and whether it is published;
+- add, edit and delete weeks (topic, subtopics, learning objectives);
+- add a material to a week as a **link** (YouTube links become an embedded player), an **uploaded file** (PDF, slides…, up to 50 MB) or **coming soon**; choose who can see it: everyone, AGU students only (locked card) or hidden;
+- edit, move or delete materials. Deleting removes an uploaded file too.
+
+Every change is logged with who made it (see "Recent changes" on `/admin`). Before publishing a material, make sure it has a matching entry in the permission tracking sheet, and write that permission in the licence/permission note.
+
+## Database changes (Supabase CLI)
+
+The database structure is in `supabase/migrations/`, the sign-in settings in `supabase/config.toml`. One-time setup on your computer, in your own terminal:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project ref>
+```
+
+Then:
+
+```bash
+npx supabase db push --remote --dry-run   # what would change
+npx supabase db push --remote             # apply new migrations
+npx supabase config diff                  # preview sign-in settings
+npx supabase config push                  # apply them
+```
+
+Never edit a migration that has been pushed: add a new file instead.
 
 ## Import a syllabus from the spreadsheet
 
@@ -76,14 +118,15 @@ Course content comes from the shared workbook **AGU_StudyHub_Syllabus_Template.x
    ```
 
 3. Read the output. **Errors** (missing topic, duplicate week, broken link, unknown department…) name the CSV line and stop that course from being written. **Warnings** are things that were skipped on purpose, such as the "Finals" row.
-4. Check the result with `npm run dev`, then commit `data/raw/*.csv` and `data/courses/*`.
+4. Load new courses into Supabase: `npm run export:seed`, then `npx supabase db push --remote --include-seed`. Courses that already exist in the database are skipped, so changes made in `/admin` are kept. To change an existing course, use `/admin`.
+5. Commit `data/raw/*.csv`, `data/courses/*` and `supabase/seed.sql`.
 
 What the importer expects:
 
 - **Course Overview**: course name, course code (`PHYS101` or `PHYS 101`), department (must match `data/departments.json`, including its aliases), instructor, permission status, approved materials. Permission status sets the sharing mode: *Approved* → full, *Approved – Restricted* → AGU only, *Partially Approved* → syllabus only. Optional extra columns: `Description`, `Sharing Mode`, `Has Lab`.
 - **Weekly Syllabus**: one row per course week. Week is `1`–`16`, or a range such as `14-15`. Subtopics can be separated by `;`, line breaks or commas. Learning-objective codes go in brackets, e.g. `(LO1, LO2)`. Video links go in "Instructor-Recommended Video Links", several per cell allowed.
 - **Resource Inventory**: one row per extra resource (OER, simulation, reading…). A row is imported only when its **Status** is `Published` (public), `AGU only`, or `Hidden`/`Withdrawn` (kept but not shown). It must have a source and a licence/permission note. **Website Placement** chooses the section: `OER`, `Instructor materials` or `Lab`.
-- Course descriptions are not in the workbook yet. A description typed into `data/courses/<slug>.json` is kept on the next import.
+- Course descriptions are not in the workbook yet; add them in `/admin`.
 
 Problems we hit with the real spreadsheet, and how the importer handles them: [docs/dev-notes.md](docs/dev-notes.md).
 
@@ -91,27 +134,39 @@ Problems we hit with the real spreadsheet, and how the importer handles them: [d
 
 ```
 app/                      Pages: / (homepage), /courses/[slug], 404
+app/admin/                Admin panel: login, courses, materials; actions.ts (server actions)
+app/auth/callback/        Where the link in the sign-in email leads
 components/               Header, SearchBar, DepartmentGrid, CourseCard, WeekNav, WeekContent,
                           MaterialCard, VideoEmbed, LockedMaterial, SharingBadge, …
+components/admin/         MaterialForm (with file upload), ActionForm, AdminBar, …
 lib/types.ts              Content model: Department → Course → Week → Material
-lib/schema.ts             zod validation for the JSON files
-lib/data.ts               The only module that reads data/ (swapped for Supabase later)
+lib/data.ts               Reads the content from Supabase for the public website (cached)
+lib/supabase/             Supabase clients (anonymous, signed-in user, browser) and settings
+lib/admin/                Admin session checks, storage helpers
+lib/database.types.ts     TypeScript description of the database tables
 lib/visibility.ts         Sharing-mode and visibility rules (FR-5, FR-6, FR-9)
 lib/search.ts             Course search (FR-1)
-proxy.ts                  Real 404 status for unknown course URLs
+lib/schema.ts             zod validation for the JSON files (importer)
+proxy.ts                  Real 404 for unknown courses; keeps admin sessions fresh
 data/departments.json     Departments
 data/courses/*.json       One file per course (generated by the importer)
 data/raw/*.csv            CSV exports of the team spreadsheet
 scripts/import-syllabus.ts  CSV → JSON importer
+scripts/export-seed.ts    JSON → supabase/seed.sql
 scripts/check-a11y.mjs    axe-core accessibility check
-supabase/schema.sql       Database schema for the next version
+supabase/migrations/      Database structure (tables, security rules, storage buckets)
+supabase/config.toml      Supabase CLI settings: sign-in redirect addresses, email template
 docs/                     Requirements, architecture, development notes, screenshots
 ```
 
 ## Material permissions
 
-Instructors set different conditions for sharing. **Never commit course files (slides, PDFs, videos) to this repository.** Videos and open resources are linked or embedded from their original location. Restricted materials (AGU only) are shown as locked cards, and their links are not stored in this repository. From the Supabase version on, uploaded materials go into Supabase Storage, restricted ones into the private bucket only. Every published material must have a matching entry in the team's permission tracking sheet (NFR-4).
+Instructors set different conditions for sharing. **Never commit course files (slides, PDFs, videos) to this repository**, which is public. Upload files in `/admin` instead: they go to Supabase Storage, and AGU-only or hidden files to the private bucket. Videos go to YouTube (Unlisted is fine) and are embedded. AGU-only materials are shown as locked cards; the database never gives their link or file to visitors. Every published material must have a matching entry in the team's permission tracking sheet (NFR-4).
 
 ## Deploying
 
-Import the GitHub repository in Vercel; no environment variables are needed in this version. Every push to `main` deploys.
+1. Import the GitHub repository in Vercel.
+2. Under Settings → Environment Variables add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same values as `.env.local`). Without them the build stops with a message saying so.
+3. Add `https://<your-app>.vercel.app/auth/callback` to `additional_redirect_urls` in `supabase/config.toml`, set `site_url` to `https://<your-app>.vercel.app`, and run `npx supabase config push`. Otherwise the link in the sign-in email points to localhost (the code still works).
+
+Every push to `main` deploys.

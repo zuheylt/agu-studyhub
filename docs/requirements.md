@@ -69,10 +69,11 @@ tracking sheet, so the data collected this week can be imported directly
 into the platform in Week 3.
 
 
-## E. Implementation status (Week 3 MVP)
+## E. Implementation status (Week 4: Supabase and admin panel)
 
-Status of the first working version (Next.js + JSON content, no database yet).
-✅ done · 🟡 partly done or stubbed · ⏳ planned (Supabase phase)
+Week 3 built the first version with the content in JSON files. In Week 4 the content moved to
+Supabase (PostgreSQL + Storage + Auth) and the team got an admin panel at `/admin`.
+✅ done · 🟡 partly done or stubbed · ⏳ planned
 
 | **ID** | **Status** | **What exists in this version** | **Still to do** |
 |--------|------------|---------------------------------|-----------------|
@@ -80,19 +81,19 @@ Status of the first working version (Next.js + JSON content, no database yet).
 | FR-2   | 🟡 | Course description field, 14-week navigation (`?week=3` links), topic, subtopics and learning objectives for every imported week. | Descriptions and the full learning-outcome statements are not in the spreadsheet yet; objectives currently show their codes (LO1, LO2…). |
 | FR-3   | ✅ | Instructor Materials, Lab Content (only when `hasLab`) and External OER Resources sections in every week. | No course has lab hours in the spreadsheet yet, so no Lab section is visible. |
 | FR-4   | ✅ | Every material shows its type, source and licence/permission note; the importer rejects resources without them. | |
-| FR-5   | 🟡 | Stub: AGU-only materials (MBG 206 slides) are shown as locked cards ("Available to AGU students — sign-in coming soon"); their link is never rendered. | ⏳ Real sign-in with Supabase Auth limited to @agu.edu.tr; private storage with signed links. |
+| FR-5   | 🟡 | AGU-only materials (MBG 206 slides) are shown as locked cards ("Available to AGU students — sign-in coming soon"). The database enforces it: anonymous visitors, even with the public API key, get these rows without any link, and their uploaded files are kept in a private storage bucket. | ⏳ Student sign-in (the same email-code sign-in as `/admin`, limited to @agu.edu.tr) and short-lived signed links to the private files. |
 | FR-6   | ✅ | Syllabus-only mode (BENG 427): description and weekly topics only, with a note that materials are not shared at the instructor's request. | |
 | FR-7   | ✅ | Videos are embedded from YouTube (privacy-enhanced youtube-nocookie.com) and never re-hosted; "video coming soon" placeholder when there is no link yet. | PHYS 101 and MATH 151 video links still to be collected. |
-| FR-8   | ⏳ | — | Admin interface (Supabase phase). Until then, content is changed in the spreadsheet and re-imported. |
-| FR-9   | 🟡 | `visibility: "hidden"` hides a material, and a Resource Inventory row with status "Withdrawn" imports as hidden. Takes effect after re-import and redeploy. | ⏳ Immediate hide/remove by an editor from the admin interface. |
-| FR-10  | 🟡 | Import: `npm run import:syllabus` turns the CSV exports of the spreadsheet into course JSON, with validation and clear errors. | ⏳ Export back to CSV; import from the admin interface. |
+| FR-8   | 🟡 | `/admin` (team members sign in with a one-time code sent by email): edit course title, instructor, description, lab flag, sharing mode and published state; add, edit and delete weeks; add, edit, move between weeks and delete materials, either as a link, an uploaded file (up to 50 MB) or "coming soon"; change visibility. Changes appear on the website immediately. Every change is logged with who made it. | Create or delete departments and courses in the panel (now: spreadsheet → importer → `supabase/seed.sql`); reorder materials. |
+| FR-9   | ✅ | In `/admin`, setting a material to "Hidden" or deleting it removes it from the website immediately; an uploaded file is moved to the private bucket (hidden) or deleted. | |
+| FR-10  | 🟡 | Import: `npm run import:syllabus` turns the CSV exports of the spreadsheet into course JSON, with validation and clear errors; `npm run export:seed` turns that into SQL for Supabase, skipping courses that already exist. | ⏳ Export back to CSV; import from the admin interface. |
 
 | **ID** | **Status** | **Evidence in this version** |
 |--------|------------|------------------------------|
 | NFR-1  | ✅ | Layouts checked at 390 px (phone) and 1280 px (desktop); week selector becomes a horizontal bar on phones; no horizontal page scrolling. |
 | NFR-2  | ✅ | Pages are prerendered. On a simulated 10 Mbit/s, 40 ms connection the course pages paint in about 0.25 s and finish loading in about 0.35 s (1.9 s for a page that includes a YouTube player). |
-| NFR-3  | 🟡 | No user data is collected. The site is not deployed yet; on Vercel it will be served over HTTPS only. Private storage and signed links come with Supabase. |
-| NFR-4  | 🟡 | Sharing modes and generated materials follow the permission columns of the Course Overview sheet; every resource needs a licence/permission note. The tracking sheet itself is not yet linked automatically. |
+| NFR-3  | 🟡 | Row-level security in the database: anonymous visitors can read only published content and cannot write anything; only addresses in the `admin_user` table can edit. AGU-only and hidden files are in a private bucket. The secret Supabase key is not used by the app at all. Only admins' sign-in emails are stored. HTTPS once deployed on Vercel; signed links for students still to do. |
+| NFR-4  | 🟡 | Every material needs a source and a licence/permission note, in the importer and in `/admin`. The change log records who added, changed or removed each material and when. The tracking sheet itself is not linked automatically. |
 | NFR-5  | ✅ | axe-core finds 0 WCAG 2.1 A/AA violations on every page type at both widths (`npm run check:a11y`); keyboard week navigation; visible focus; all text contrast ≥ 7:1. |
-| NFR-6  | ✅ | Adding a course = a row in the spreadsheet + `npm run import:syllabus`; no code changes. |
-| NFR-7  | ✅ | No paid services or dependencies; the build is ready for the Vercel free tier (deployment pending). |
+| NFR-6  | ✅ | Weeks and materials are added in `/admin`; a new course is a row in the spreadsheet + `npm run import:syllabus` + `npm run export:seed`; no code changes. |
+| NFR-7  | ✅ | Supabase free plan (500 MB database, 1 GB file storage, 50 MB per file) and Vercel free tier. Videos stay on YouTube. A free Supabase project pauses after a week without visits and is resumed from its dashboard. |
