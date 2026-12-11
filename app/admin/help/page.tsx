@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "How to use the admin panel · AGU StudyHub" };
 
-/** Static help for team members who use the panel now and then. No sign-in needed to read it. */
+/** Help for team members who use the panel now and then (static; behind the admin sign-in like all of /admin). */
 export default function HelpPage() {
   const topics: [string, string][] = [
     ["rules", "Before you publish anything"],

@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { AccountButton } from "./AccountButton";
 
 /**
  * Site header (homepage and course pages). On course pages it also has a
@@ -49,12 +50,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
           </nav>
         )}
 
-        <span
-          className="hidden shrink-0 cursor-not-allowed rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-600 md:inline-block"
-          title="Sign-in with an @agu.edu.tr account is coming in the next version"
-        >
-          AGU sign-in <span className="text-xs text-stone-500">(coming soon)</span>
-        </span>
+        <AccountButton />
       </div>
     </header>
   );

@@ -21,8 +21,11 @@ export function visibleMaterials(
   return materials.filter((m) => m.section === section && m.visibility !== "hidden");
 }
 
-/** True when the visitor must sign in with an @agu.edu.tr account to open it. */
+/**
+ * True when the visitor must sign in with an @agu.edu.tr account to open it.
+ * Pages are cached for everyone, so these are always shown locked; the Open
+ * button checks the sign-in (app/materials/[id]/route.ts).
+ */
 export function isLocked(material: Material): boolean {
-  // Sign-in is not built yet (stub for FR-5), so every visitor is anonymous.
   return material.visibility === "agu-only";
 }

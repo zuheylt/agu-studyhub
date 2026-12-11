@@ -8,8 +8,8 @@ import { VideoEmbed, getYouTubeId } from "./VideoEmbed";
 export function MaterialCard({ material }: { material: Material }) {
   if (isLocked(material)) {
     // Only the public fields are passed on: the link never reaches the page.
-    const { title, type, source, license } = material;
-    return <LockedMaterial material={{ title, type, source, license }} />;
+    const { id, title, type, source, license, available } = material;
+    return <LockedMaterial material={{ id, title, type, source, license, available }} />;
   }
 
   if (material.type === "video") {
