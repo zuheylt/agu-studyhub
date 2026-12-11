@@ -64,7 +64,14 @@ npm run check:a11y   # accessibility check, needs `npm run start` running (BASE_
 
 ## Admin panel
 
-Go to `/admin` and sign in with your email address: you get an 8-digit code by email (or click the link in it). Only addresses on the admin list can change anything. To add someone, run this in Supabase → SQL Editor (the list is not in this repository because it is public):
+Go to `/admin` and sign in with your email address: you get a sign-in link by email. Open it in the same browser where you asked for it. Only addresses on the admin list can change anything.
+
+Two limits of Supabase's free built-in email sender:
+
+- It only delivers to people who are **members of the team's Supabase organization** (Supabase dashboard → Organization settings → Team → Invite).
+- It sends only a few emails per hour, and the email text cannot be changed.
+
+Connecting our own SMTP server lifts both limits; this will be needed for student sign-in. A free Resend or Brevo account works. Then switch on the custom template in `supabase/config.toml`, which adds a code to type in and a link that works on any device. To add someone, run this in Supabase → SQL Editor (the list is not in this repository because it is public):
 
 ```sql
 insert into admin_user (email) values ('name@agu.edu.tr');
